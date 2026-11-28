@@ -1,0 +1,195 @@
+/* ==========================================================
+   Ticket card (booking confirmation + My bookings)
+   Uses .trip-line from home.css for the route line.
+   ========================================================== */
+
+.ticket {
+  --notch: 12px;
+  display: grid;
+  grid-template-columns: 1fr 200px;
+  background: var(--canvas);
+  border: 1px solid var(--hairline-soft);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-sm);
+  position: relative;
+}
+
+.ticket-main {
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ticket-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ticket-date {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+
+.ticket-time {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.8px;
+  line-height: 1.1;
+  color: var(--ink-deep);
+  font-variant-numeric: tabular-nums;
+}
+
+.ticket-route {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 14px;
+  margin: 4px 0;
+}
+
+.ticket-city {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink-deep);
+  white-space: nowrap;
+}
+
+.ticket-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 13px;
+  color: var(--steel);
+}
+
+/* Perforated stub with half-circle notches */
+.ticket-stub {
+  position: relative;
+  padding: 22px 24px;
+  border-left: 2px dashed var(--hairline-soft);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  background: var(--surface-soft);
+  border-radius: 0 var(--r-xl) var(--r-xl) 0;
+}
+
+.ticket-stub::before,
+.ticket-stub::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--notch) / -2 - 1px);
+  width: var(--notch);
+  height: var(--notch);
+  border-radius: 50%;
+  background: var(--page);
+  border: 1px solid var(--hairline-soft);
+}
+
+.ticket-stub::before {
+  top: calc(var(--notch) / -2 - 1px);
+  clip-path: inset(50% 0 0 0);
+}
+
+.ticket-stub::after {
+  bottom: calc(var(--notch) / -2 - 1px);
+  clip-path: inset(0 0 50% 0);
+}
+
+.ticket-stub > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.ticket-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--steel);
+}
+
+.ticket-seats {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink-deep);
+}
+
+.ticket-total {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--ink-deep);
+  letter-spacing: -0.4px;
+}
+
+.ticket-ref {
+  font-size: 12px;
+  color: var(--stone);
+  font-variant-numeric: tabular-nums;
+}
+
+.ticket-past {
+  box-shadow: none;
+}
+
+.ticket-past .ticket-time,
+.ticket-past .ticket-city,
+.ticket-past .ticket-seats,
+.ticket-past .ticket-total {
+  color: var(--steel);
+}
+
+.ticket-past .ticket-date {
+  color: var(--stone);
+}
+
+@media (max-width: 640px) {
+  .ticket {
+    grid-template-columns: 1fr;
+  }
+  .ticket-main {
+    padding: 18px 16px;
+  }
+  .ticket-time {
+    font-size: 26px;
+  }
+  .ticket-city {
+    font-size: 15px;
+  }
+  .ticket-route {
+    gap: 10px;
+  }
+  .ticket-stub {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 16px;
+    border-left: none;
+    border-top: 2px dashed var(--hairline-soft);
+    border-radius: 0 0 var(--r-xl) var(--r-xl);
+  }
+  .ticket-stub::before,
+  .ticket-stub::after {
+    top: calc(var(--notch) / -2 - 1px);
+    bottom: auto;
+  }
+  .ticket-stub::before {
+    left: calc(var(--notch) / -2 - 1px);
+    clip-path: inset(0 0 0 50%);
+  }
+  .ticket-stub::after {
+    left: auto;
+    right: calc(var(--notch) / -2 - 1px);
+    clip-path: inset(0 50% 0 0);
+  }
+  .ticket-ref {
+    width: 100%;
+  }
+}

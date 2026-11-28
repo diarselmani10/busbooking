@@ -5,6 +5,30 @@ const api = axios.create({
   withCredentials: true,
 });
 
+// Refresh tokens are single-use (the server revokes each one as it issues the
+// next), so concurrent refreshes would race and log the user out. Every caller
+// shares one in-flight refresh instead.
+let refreshing = null;
+
+export const refreshAccessToken = () => {
+  if (!refreshing) {
+    refreshing = axios
+      .post(
+        import.meta.env.VITE_API_URL + "/api/auth/refresh",
+        {},
+        { withCredentials: true },
+      )
+      .then((res) => {
+        localStorage.setItem("token", res.data.token);
+        return res.data.token;
+      })
+      .finally(() => {
+        refreshing = null;
+      });
+  }
+  return refreshing;
+};
+
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem("token");
 
@@ -27,14 +51,7 @@ api.interceptors.response.use(
       originalRequest._retry = true;
 
       try {
-        const refreshResponse = await axios.post(
-          import.meta.env.VITE_API_URL + "/api/auth/refresh",
-          {},
-          { withCredentials: true },
-        );
-        const newToken = refreshResponse.data.token;
-
-        localStorage.setItem("token", newToken);
+        const newToken = await refreshAccessToken();
         originalRequest.headers.Authorization = `Bearer ${newToken}`;
 
         return api(originalRequest);

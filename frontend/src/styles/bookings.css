@@ -1,0 +1,71 @@
+/* ==========================================================
+   My bookings
+   ========================================================== */
+
+.bookings-page {
+  background: var(--page);
+  padding: 40px 0 64px;
+  min-height: calc(100vh - 64px);
+  box-sizing: border-box;
+}
+
+.bookings-inner {
+  max-width: 860px;
+}
+
+.bookings-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.bookings-head h1 {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+}
+
+.bookings-head p {
+  margin-top: 4px;
+  color: var(--steel);
+}
+
+.tab-count {
+  margin-left: 6px;
+  padding: 0 7px;
+  border-radius: var(--r-full);
+  background: var(--hairline-soft);
+  color: var(--charcoal);
+  font-size: 12px;
+}
+
+.segmented button.active .tab-count {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.bookings-error {
+  margin-bottom: 16px;
+}
+
+.ticket-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ticket-skeleton {
+  grid-template-columns: 1fr;
+}
+
+@media (max-width: 640px) {
+  .bookings-page {
+    padding: 24px 0 48px;
+  }
+  .bookings-head h1 {
+    font-size: 26px;
+  }
+}

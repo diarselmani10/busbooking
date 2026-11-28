@@ -1,69 +1,127 @@
-import { useState, useEffect, useCallback } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import api from "../Api.jsx";
-import { useNavigate } from "react-router-dom";
-import "../styles/pages.css";
-import "../styles/navbar.css";
+import Ticket from "../components/Ticket.jsx";
+import { TicketIcon } from "../components/Icons.jsx";
+import "../styles/ticket.css";
+import "../styles/bookings.css";
 
 const MyBookings = () => {
-  const [bookings, setBookings] = useState([]);
-  const [loading, setLoading] = useState(false);
-
-  const navigate = useNavigate();
-
-  const fetchBookings = useCallback(async () => {
-    setLoading(true);
-    try {
-      const token = localStorage.getItem("token");
-
-      if (!token) {
-        console.error("No token found, please login first.");
-        navigate("/login");
-        return;
-      }
-
-      const res = await api.get("/bookings/my");
-
-      setBookings(res.data);
-    } catch (err) {
-      console.error("Failed to fetch bookings:", err);
-    } finally {
-      setLoading(false);
-    }
-  }, [navigate]);
+  // null while loading; the error message when loading failed
+  const [bookings, setBookings] = useState(null);
+  const [error, setError] = useState("");
+  const [tab, setTab] = useState("upcoming");
 
   useEffect(() => {
-    fetchBookings();
-  }, [fetchBookings]);
+    let cancelled = false;
+    api
+      .get("/bookings/my")
+      .then((res) => !cancelled && setBookings(res.data))
+      .catch((err) => {
+        if (cancelled) return;
+        console.error("Failed to fetch bookings:", err);
+        setError("We couldn't load your bookings. Please try again.");
+        setBookings([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
-  if (loading) return <p>Loading...</p>;
+  const { upcoming, past } = useMemo(() => {
+    const now = new Date();
+    const list = bookings ?? [];
+    const byDate = (a, b) => new Date(a.trip.date) - new Date(b.trip.date);
+    return {
+      upcoming: list.filter((b) => new Date(b.trip.date) >= now).sort(byDate),
+      past: list
+        .filter((b) => new Date(b.trip.date) < now)
+        .sort((a, b) => byDate(b, a)),
+    };
+  }, [bookings]);
+
+  const shown = tab === "upcoming" ? upcoming : past;
 
   return (
-    <div className="page-container">
-      <h1>My Bookings</h1>
-
-      {bookings.length === 0 ? (
-        <p>No bookings found.</p>
-      ) : (
-        bookings.map((booking) => (
-          <div key={booking.id} className="card">
-            <h3>
-              Booking ID: {booking.id} –{" "}
-              <span className="booking-status">{booking.status}</span>
-            </h3>
-            <p>
-              Trip: {booking.trip.from} → {booking.trip.to}
-            </p>
-            <p>Date: {new Date(booking.trip.date).toLocaleString()}</p>
-            <p>
-              Seats: {booking.bookedSeats.map((s) => s.seatNumber).join(", ")}
-            </p>
-            <p>Bus Number: {booking.trip.bus.busNumber}</p>
-            <p>
-              Total Price: €{booking.bookedSeats.length * booking.trip.price}
-            </p>
+    <div className="bookings-page">
+      <div className="container bookings-inner">
+        <header className="bookings-head">
+          <div>
+            <h1>My bookings</h1>
+            <p>All your bus tickets in one place.</p>
           </div>
-        ))
-      )}
+          <div className="segmented" role="tablist" aria-label="Bookings">
+            {[
+              ["upcoming", "Upcoming", upcoming.length],
+              ["past", "Past", past.length],
+            ].map(([id, label, count]) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={tab === id}
+                className={tab === id ? "active" : ""}
+                onClick={() => setTab(id)}
+              >
+                {label}
+                {bookings && <span className="tab-count">{count}</span>}
+              </button>
+            ))}
+          </div>
+        </header>
+
+        {error && (
+          <div className="alert alert-error bookings-error" role="alert">
+            {error}
+          </div>
+        )}
+
+        {bookings === null ? (
+          <div className="ticket-list" aria-label="Loading bookings">
+            {[0, 1].map((i) => (
+              <div key={i} className="ticket ticket-skeleton">
+                <div className="ticket-main">
+                  <span className="sk sk-sm" />
+                  <span className="sk sk-lg" />
+                  <span className="sk sk-md" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : shown.length ? (
+          <div className="ticket-list">
+            {shown.map((b) => (
+              <Ticket
+                key={b.id}
+                trip={b.trip}
+                seats={b.bookedSeats.map((s) => s.seatNumber)}
+                status={b.status}
+                bookingId={b.id}
+                past={tab === "past"}
+              />
+            ))}
+          </div>
+        ) : (
+          !error && (
+            <div className="empty-state">
+              <span className="empty-icon">
+                <TicketIcon size={28} />
+              </span>
+              <h3>
+                {tab === "upcoming" ? "No upcoming trips" : "No past trips yet"}
+              </h3>
+              <p>
+                {tab === "upcoming"
+                  ? "When you book a bus, your ticket will show up here."
+                  : "Trips you've taken will be listed here."}
+              </p>
+              <Link to="/" className="btn btn-primary">
+                Search trips
+              </Link>
+            </div>
+          )
+        )}
+      </div>
     </div>
   );
 };

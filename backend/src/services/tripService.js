@@ -19,7 +19,23 @@ export async function searchTripsCore({ from, to, date }) {
     throw new Error("At least one search parameter is required");
   }
 
-  return await prisma.trip.findMany({ where });
+  const trips = await prisma.trip.findMany({
+    where,
+    orderBy: { date: "asc" },
+    include: {
+      bus: { select: { busNumber: true, totalSeats: true } },
+      _count: { select: { bookedSeats: true } },
+    },
+  });
+
+  // Flatten for clients: bus number, capacity and how many seats are left.
+  return trips.map(({ bus, _count, ...trip }) => ({
+    ...trip,
+    busNumber: bus?.busNumber,
+    totalSeats: bus?.totalSeats,
+    seatsLeft:
+      bus && _count ? Math.max(bus.totalSeats - _count.bookedSeats, 0) : undefined,
+  }));
 }
 export async function getTripByIdCore(tripId) {
   const trip = await prisma.trip.findUnique({

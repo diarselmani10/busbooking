@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { jwtDecode } from "jwt-decode";
 import { AuthContext } from "./AuthContext";
-import axios from "axios";
+import { refreshAccessToken } from "../Api.jsx";
 import { reconnectSocket } from "../socket";
 
 function getUserFromToken() {
@@ -50,16 +50,8 @@ export function AuthProvider({ children }) {
   // On first load, try to restore the session from the refresh cookie.
   useEffect(() => {
     if (!getUserFromToken()) {
-      axios
-        .post(
-          `${import.meta.env.VITE_API_URL}/api/auth/refresh`,
-          {},
-          { withCredentials: true },
-        )
-        .then((res) => {
-          localStorage.setItem("token", res.data.token);
-          setUser(jwtDecode(res.data.token));
-        })
+      refreshAccessToken()
+        .then((token) => setUser(jwtDecode(token)))
         .catch(() => {
           // no valid refresh cookie either — genuinely logged out
         });

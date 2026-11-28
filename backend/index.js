@@ -124,7 +124,13 @@ io.on("connection", (socket) => {
   socket.on(
     "lock-seat",
     safe(async ({ tripId, seat }) => {
-      if (!socket.data.userId) return;
+      // Tell the client when a hold is refused so it can update its seat map.
+      // "login": the socket has no valid user (e.g. it reconnected with an
+      // expired token); "unavailable": the seat is taken, held or invalid.
+      if (!socket.data.userId) {
+        socket.emit("seat-lock-rejected", { tripId, seat, reason: "login" });
+        return;
+      }
       const ok = await lockSeat({
         tripId,
         seat,
@@ -132,6 +138,12 @@ io.on("connection", (socket) => {
         socketId: socket.id,
       });
       if (ok) io.to(`trip-${tripId}`).emit("seat-locked", { seat });
+      else
+        socket.emit("seat-lock-rejected", {
+          tripId,
+          seat,
+          reason: "unavailable",
+        });
     }),
   );
 

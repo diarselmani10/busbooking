@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterAll } from "vitest";
 import prisma from "../../db.js";
 import { bookTripCore } from "../../src/services/bookingService.js";
+import { searchTripsCore } from "../../src/services/tripService.js";
 import {
   lockSeat,
   unlockSeat,
@@ -92,6 +93,21 @@ describe("booking against a real database", () => {
     expect(await prisma.booking.count()).toBe(1);
   });
 
+  it("search results include the bus and how many seats are left", async () => {
+    await bookTripCore({ tripId: trip.id, seats: [1, 2, 3], userId: alice.id });
+    const [result] = await searchTripsCore({
+      from: "Ferizaj",
+      to: "Prishtina",
+      date: "2030-01-02",
+    });
+    expect(result).toMatchObject({
+      id: trip.id,
+      busNumber: "B-1",
+      totalSeats: 10,
+      seatsLeft: 7,
+    });
+  });
+
   it("rejects a seat above the bus capacity", async () => {
     await expect(
       bookTripCore({ tripId: trip.id, seats: [11], userId: alice.id }),
@@ -162,6 +178,21 @@ describe("seat locks against a real database", () => {
     expect(await lock(alice, 2)).toBe(false);
     expect(await lock(alice, 0)).toBe(false);
     expect(await lock(alice, 11)).toBe(false);
+  });
+
+  it("lets a user take back their own hold from a new socket", async () => {
+    expect(await lock(alice, 5, "old-socket")).toBe(true);
+    expect(await lock(alice, 5, "new-socket")).toBe(true);
+    // The hold moved, so the new socket can release it and the old can't.
+    expect(
+      await unlockSeat({ tripId: trip.id, seat: 5, socketId: "old-socket" }),
+    ).toBe(false);
+    expect(
+      await unlockSeat({ tripId: trip.id, seat: 5, socketId: "new-socket" }),
+    ).toBe(true);
+    // Someone else still can't take it over.
+    await lock(alice, 6, "a1");
+    expect(await lock(bob, 6, "b1")).toBe(false);
   });
 
   it("only lets the holding socket unlock", async () => {

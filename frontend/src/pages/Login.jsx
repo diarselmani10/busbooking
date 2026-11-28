@@ -1,5 +1,5 @@
 import { useState, useContext } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
 import api from "../Api";
 import "../styles/auth.css";
@@ -12,6 +12,10 @@ export default function Login() {
 
   const { login } = useContext(AuthContext);
   const navigate = useNavigate();
+  const location = useLocation();
+  // Pages behind login (e.g. seat selection) send the user here with the
+  // page they wanted in state.from; go back there after logging in.
+  const from = location.state?.from;
   const handleGoogleLogin = () => {
     window.location.href = `${import.meta.env.VITE_API_URL}/api/auth/google`;
   };
@@ -23,7 +27,9 @@ export default function Login() {
     try {
       const res = await api.post("/auth/login", { email, password });
       login(res.data.token);
-      navigate("/homepage");
+      navigate(from ? `${from.pathname}${from.search || ""}` : "/", {
+        replace: true,
+      });
     } catch (err) {
       setError(err.response?.data?.error || "Login failed");
     } finally {

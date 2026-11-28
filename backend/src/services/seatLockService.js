@@ -41,6 +41,24 @@ export async function lockSeat({ tripId, seat, userId, socketId }) {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(${tripId}::int, ${userId}::int)`;
 
       const now = new Date();
+
+      // Already holding this seat (e.g. from a socket that dropped when the
+      // server restarted)? Move the hold to this socket and extend it.
+      const existing = await tx.seatLock.findUnique({
+        where: { tripId_seatNumber: { tripId, seatNumber: seat } },
+      });
+      if (existing && existing.expiresAt > now) {
+        if (existing.userId !== userId) return false;
+        await tx.seatLock.update({
+          where: { id: existing.id },
+          data: {
+            socketId,
+            expiresAt: new Date(now.getTime() + LOCK_TTL_MS),
+          },
+        });
+        return true;
+      }
+
       const held = await tx.seatLock.count({
         where: { tripId, userId, expiresAt: { gt: now } },
       });

@@ -1,16 +1,22 @@
 /* ==========================================================
-   Navbar + global design tokens (Meta style)
-   Import this one on every page — the other files use its variables.
+   Global design tokens + navbar + footer
+   Every other stylesheet uses the variables defined here.
    ========================================================== */
 
 :root {
   --primary: #0064e0;
   --primary-deep: #0457cb;
+  --primary-soft: #e8f1fd;
   --fb-blue: #1876f2;
   --on-primary: #ffffff;
 
+  /* Hero band behind the search bar */
+  --hero-from: #062a63;
+  --hero-to: #0457cb;
+
   --canvas: #ffffff;
   --surface-soft: #f1f4f7;
+  --page: #f6f8fa;
 
   --ink-deep: #0a1317;
   --ink: #1c1e21;
@@ -23,14 +29,29 @@
   --hairline-soft: #dee3e9;
 
   --success: #31a24c;
+  --success-soft: #e6f4ea;
+  --success-ink: #1e6b31;
   --warning: #f7b928;
+  --warning-soft: #fff5db;
+  --warning-ink: #7a5600;
   --critical: #e41e3f;
+  --critical-soft: #fdecee;
+  --critical-ink: #a3132b;
 
+  --r-sm: 6px;
   --r-lg: 8px;
+  --r-md: 12px;
   --r-xl: 16px;
   --r-xxl: 24px;
   --r-xxxl: 32px;
   --r-full: 100px;
+
+  --shadow-sm:
+    0 1px 2px rgba(20, 22, 26, 0.06), 0 1px 3px rgba(20, 22, 26, 0.08);
+  --shadow-md:
+    0 4px 12px rgba(20, 22, 26, 0.08), 0 1px 3px rgba(20, 22, 26, 0.06);
+  --shadow-lg:
+    0 16px 40px rgba(6, 42, 99, 0.18), 0 2px 6px rgba(20, 22, 26, 0.08);
 
   --font:
     "Optimistic VF", "Montserrat", Helvetica, Arial, "Noto Sans", sans-serif;
@@ -44,6 +65,7 @@ body {
   font-size: 16px;
   line-height: 1.5;
   letter-spacing: -0.16px;
+  -webkit-font-smoothing: antialiased;
 }
 
 h1,
@@ -55,11 +77,33 @@ h3 {
   color: var(--ink-deep);
 }
 
+button,
+input,
+select {
+  font-family: var(--font);
+}
+
+:focus-visible {
+  outline: 2px solid var(--fb-blue);
+  outline-offset: 2px;
+}
+
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-content {
+  flex: 1;
+}
+
 /* ---------- Navbar ---------- */
 .navbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 16px;
   height: 64px;
   box-sizing: border-box;
   padding: 0 32px;
@@ -71,47 +115,158 @@ h3 {
   z-index: 20;
 }
 
-.navbar h1 {
-  cursor: pointer;
-  margin: 0;
-  font-size: 24px;
-  font-weight: 500;
-  letter-spacing: -0.4px;
-}
-
-.navbar ul {
-  list-style: none;
+.navbar-brand {
   display: flex;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink-deep);
+  text-decoration: none;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+  white-space: nowrap;
 }
 
-.navbar li {
-  cursor: pointer;
-  padding: 8px 16px;
-  border: 1px solid var(--hairline);
+.navbar-logo {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--primary);
+  color: var(--on-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.navbar-links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: none;
   border-radius: var(--r-full);
+  background: none;
+  color: var(--charcoal);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.14px;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.nav-link:hover {
+  background: var(--surface-soft);
+  color: var(--ink-deep);
+}
+
+.nav-link.active {
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.nav-link svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.nav-divider {
+  width: 1px;
+  height: 24px;
+  background: var(--hairline-soft);
+  margin: 0 8px;
+}
+
+.nav-user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  padding-right: 4px;
+}
+
+.nav-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--primary-soft);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   font-size: 14px;
   font-weight: 700;
-  letter-spacing: -0.14px;
-  color: var(--ink);
-  background: var(--canvas);
+  flex: none;
 }
 
-.navbar li:hover {
+.nav-cta {
+  padding: 9px 20px;
+  border-radius: var(--r-full);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: 14px;
+  font-weight: 700;
   text-decoration: none;
-  background: var(--surface-soft);
+  white-space: nowrap;
 }
 
+.nav-cta:hover {
+  background: var(--primary-deep);
+}
+
+/* ---------- Footer ---------- */
+.site-footer {
+  border-top: 1px solid var(--hairline-soft);
+  background: var(--canvas);
+  color: var(--steel);
+  font-size: 13px;
+}
+
+.site-footer-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 32px;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+/* ---------- Responsive ---------- */
 @media (max-width: 800px) {
   .navbar {
     padding: 0 16px;
   }
-  .navbar ul {
-    gap: 4px;
+  .nav-user-name {
+    display: none;
   }
-  .navbar li {
-    padding: 6px 12px;
+}
+
+/* Phones: links collapse to icons so nothing gets cut off */
+@media (max-width: 640px) {
+  .navbar-brand {
+    font-size: 17px;
+  }
+  .nav-link {
+    padding: 8px;
+  }
+  .nav-link .nav-label {
+    display: none;
+  }
+  .nav-divider {
+    margin: 0 4px;
+  }
+  .site-footer-inner {
+    padding: 20px 16px;
   }
 }
