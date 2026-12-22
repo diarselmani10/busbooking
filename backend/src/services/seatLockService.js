@@ -1,5 +1,9 @@
 import prisma from "../../db.js";
-import { MAX_SEATS_PER_BOOKING } from "./bookingService.js";
+import {
+  MAX_SEATS_PER_BOOKING,
+  MAX_SEATS_PER_TRIP,
+  countUserSeats,
+} from "./bookingService.js";
 
 // How long a seat stays held without being booked.
 export const LOCK_TTL_MS = 5 * 60 * 1000;
@@ -70,7 +74,8 @@ export async function lockSeat({ tripId, seat, userId, socketId }) {
       });
       if (held.length >= MAX_HELD_SEATS) return false;
       const onThisTrip = held.filter((lock) => lock.tripId === tripId);
-      if (onThisTrip.length >= MAX_SEATS_PER_BOOKING) return false;
+      const booked = await countUserSeats(tx, { tripId, userId });
+      if (onThisTrip.length + booked >= MAX_SEATS_PER_TRIP) return false;
 
       // An expired hold on this seat no longer counts.
       await tx.seatLock.deleteMany({
@@ -91,6 +96,18 @@ export async function lockSeat({ tripId, seat, userId, socketId }) {
     if (err.code === "P2002") return false; // someone else holds it
     throw err;
   }
+}
+
+/** Whether a user's holds and bookings on a trip have reached the limit. */
+export async function isAtTripLimit({ tripId, userId }) {
+  if (!isPositiveInt(tripId)) return false;
+  const [held, booked] = await Promise.all([
+    prisma.seatLock.count({
+      where: { tripId, userId, expiresAt: { gt: new Date() } },
+    }),
+    countUserSeats(prisma, { tripId, userId }),
+  ]);
+  return held + booked >= MAX_SEATS_PER_TRIP;
 }
 
 /** Release a seat, but only if this socket holds it. */

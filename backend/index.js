@@ -16,6 +16,7 @@ import jwt from "jsonwebtoken";
 import { setIO } from "./src/realtime/io.js";
 import {
   getLockedSeats,
+  isAtTripLimit,
   lockSeat,
   unlockSeat,
   releaseSocketLocks,
@@ -166,15 +167,17 @@ io.on("connection", (socket) => {
     safe(async ({ tripId, seat }) => {
       // Tell the client when a hold is refused so it can update its seat map.
       // "login": the socket has no valid user (e.g. it reconnected with an
-      // expired token); "unavailable": the seat is taken, held or invalid.
+      // expired token); "unavailable": the seat is taken, held or invalid;
+      // "limit": the user has all the seats one account may have on this trip.
       if (!socket.data.userId) {
         socket.emit("seat-lock-rejected", { tripId, seat, reason: "login" });
         return;
       }
+      const { userId } = socket.data;
       const ok = await lockSeat({
         tripId,
         seat,
-        userId: socket.data.userId,
+        userId,
         socketId: socket.id,
       });
       if (ok) io.to(`trip-${tripId}`).emit("seat-locked", { seat });
@@ -182,7 +185,9 @@ io.on("connection", (socket) => {
         socket.emit("seat-lock-rejected", {
           tripId,
           seat,
-          reason: "unavailable",
+          reason: (await isAtTripLimit({ tripId, userId }))
+            ? "limit"
+            : "unavailable",
         });
     }),
   );

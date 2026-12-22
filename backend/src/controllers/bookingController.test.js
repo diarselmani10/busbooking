@@ -80,6 +80,7 @@ describe("Booking Controller Tests", () => {
 
     vi.mocked(prisma.$transaction).mockImplementationOnce(async (callback) => {
       const mockDbInTx = {
+        $executeRaw: vi.fn().mockResolvedValue(1),
         seatLock: {
           findMany: vi.fn().mockResolvedValue([]),
           deleteMany: vi.fn().mockResolvedValue({ count: 0 }),
@@ -93,6 +94,7 @@ describe("Booking Controller Tests", () => {
           }),
         },
         bookedSeat: {
+          count: vi.fn().mockResolvedValue(0),
           createMany: vi.fn().mockResolvedValue({ count: 2 }),
           findMany: vi
             .fn()

@@ -152,7 +152,11 @@ const TripDetails = () => {
         return;
       }
       setSelected((prev) => prev.filter((s) => s !== seat));
-      setHint(`Seat ${seat} was just taken by someone else.`);
+      setHint(
+        reason === "limit"
+          ? `You can book up to ${MAX_PASSENGERS} seats per trip, including seats you've already booked.`
+          : `Seat ${seat} was just taken by someone else.`,
+      );
     };
 
     socket.on("connect", joinTrip);

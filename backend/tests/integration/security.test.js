@@ -12,7 +12,11 @@ import { errorHandler } from "../../src/middlewares/errorHandler.js";
 import { userForGoogle } from "../../src/controllers/oauthController.js";
 import { generateAccessToken } from "../../utils/token.js";
 import { bookTripCore } from "../../src/services/bookingService.js";
-import { lockSeat, MAX_HELD_SEATS } from "../../src/services/seatLockService.js";
+import {
+  lockSeat,
+  isAtTripLimit,
+  MAX_HELD_SEATS,
+} from "../../src/services/seatLockService.js";
 
 if (!/test/i.test(process.env.DATABASE_URL || "")) {
   throw new Error(
@@ -230,6 +234,45 @@ describe("booking abuse", () => {
       bookTripCore({ tripId: past.id, seats: [1], userId: alice.id }),
     ).rejects.toMatchObject({ status: 400 });
     expect(await lockSeat({ tripId: past.id, seat: 1, userId: alice.id, socketId: "s" })).toBe(false);
+  });
+
+  it("caps the seats one account can book on a trip", async () => {
+    const attempts = await Promise.allSettled(
+      [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) =>
+        bookTripCore({ tripId: trip.id, seats: [n, n + 10], userId: alice.id }),
+      ),
+    );
+    expect(attempts.filter((a) => a.status === "fulfilled")).toHaveLength(3);
+    for (const a of attempts.filter((a) => a.status === "rejected")) {
+      expect(a.reason).toMatchObject({ status: 400 });
+    }
+    expect(await prisma.bookedSeat.count()).toBe(6);
+
+    // No more holds on this trip either, but other trips and users are fine.
+    const other = await makeTrip();
+    const hold = (tripId, userId) =>
+      lockSeat({ tripId, seat: 20, userId, socketId: "s" });
+    expect(await hold(trip.id, alice.id)).toBe(false);
+    expect(await isAtTripLimit({ tripId: trip.id, userId: alice.id })).toBe(true);
+    expect(await hold(trip.id, bob.id)).toBe(true);
+    expect(await isAtTripLimit({ tripId: trip.id, userId: bob.id })).toBe(false);
+    await bookTripCore({ tripId: other.id, seats: [1], userId: alice.id });
+  });
+
+  it("frees up the allowance when a booking is cancelled", async () => {
+    const { booking } = await bookTripCore({
+      tripId: trip.id,
+      seats: [1, 2, 3, 4, 5, 6],
+      userId: alice.id,
+    });
+    const again = () =>
+      bookTripCore({ tripId: trip.id, seats: [7], userId: alice.id });
+    await expect(again()).rejects.toMatchObject({ status: 400 });
+    await prisma.booking.update({
+      where: { id: booking.id },
+      data: { status: "CANCELLED" },
+    });
+    await again();
   });
 
   it("caps the seats one account can hold across all trips", async () => {

@@ -1,6 +1,15 @@
 import prisma from "../../db.js";
 
 export const MAX_SEATS_PER_BOOKING = 6;
+// Across all of a user's bookings on one trip. Bookings aren't paid up front,
+// so without this one account could fill a whole bus.
+export const MAX_SEATS_PER_TRIP = 6;
+
+/** Seats a user already has on a trip (cancelled bookings don't count). */
+export const countUserSeats = (db, { tripId, userId }) =>
+  db.bookedSeat.count({
+    where: { tripId, booking: { userId, status: { not: "CANCELLED" } } },
+  });
 
 const badRequest = (message) => {
   const error = new Error(message);
@@ -53,6 +62,19 @@ export async function bookTripCore({ tripId, seats, userId }) {
   }
 
   const { booking, allBookedSeats } = await prisma.$transaction(async (tx) => {
+    // One booking at a time per user, so parallel requests can't each pass
+    // the seat limit before any of them is saved.
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(${userId}::int)`;
+
+    const alreadyBooked = await countUserSeats(tx, { tripId, userId });
+    if (alreadyBooked + requestedSeats.length > MAX_SEATS_PER_TRIP) {
+      throw badRequest(
+        alreadyBooked >= MAX_SEATS_PER_TRIP
+          ? `You already have ${alreadyBooked} seats on this trip, which is the most one account can book`
+          : `You can book up to ${MAX_SEATS_PER_TRIP} seats per trip and already have ${alreadyBooked}`,
+      );
+    }
+
     // Seats another user is currently holding can't be booked from under them.
     const heldByOthers = await tx.seatLock.findMany({
       where: {
