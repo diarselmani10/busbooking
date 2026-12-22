@@ -1,5 +1,6 @@
 import express from "express";
 import cors from "cors";
+import helmet from "helmet";
 import dotenv from "dotenv";
 import http from "http";
 import { Server } from "socket.io";
@@ -33,6 +34,18 @@ const allowedOrigins = [
   "https://busbooking-git-main-diar-selmanis-projects.vercel.app",
 ];
 app.set("trust proxy", 1);
+app.disable("x-powered-by");
+
+// Security headers. This is a JSON/redirect API consumed cross-origin by the
+// frontend, so allow cross-origin resource reads (CORS still governs who can
+// read responses) and skip the HTML-oriented CSP.
+app.use(
+  helmet({
+    contentSecurityPolicy: false,
+    crossOriginResourcePolicy: { policy: "cross-origin" },
+  }),
+);
+
 app.use(
   cors({
     origin: function (origin, callback) {
@@ -40,7 +53,9 @@ app.use(
       if (allowedOrigins.includes(origin)) {
         callback(null, true);
       } else {
-        callback(new Error("Not allowed by CORS: " + origin));
+        const error = new Error("Not allowed by CORS");
+        error.status = 403;
+        callback(error);
       }
     },
     credentials: true,
@@ -74,6 +89,7 @@ const io = new Server(server, {
     origin: allowedOrigins,
     credentials: true,
   },
+  maxHttpBufferSize: 10 * 1024, // events only carry a trip and a seat number
 });
 
 setIO(io);
@@ -88,7 +104,9 @@ io.use((socket, next) => {
   const token = socket.handshake.auth?.token;
   if (token) {
     try {
-      const decoded = jwt.verify(token, process.env.JWT_SECRET);
+      const decoded = jwt.verify(token, process.env.JWT_SECRET, {
+        algorithms: ["HS256"],
+      });
       socket.data.userId = decoded.userId;
     } catch {
       // Invalid/expired token: treat as anonymous viewer.
@@ -96,6 +114,26 @@ io.use((socket, next) => {
   }
   next();
 });
+
+// A person picking seats sends a few events a second at most. Each event can
+// cost several database queries, so drop connections that flood.
+const MAX_EVENTS = 60;
+const EVENT_WINDOW_MS = 10 * 1000;
+
+const limitEvents = (socket) => {
+  let count = 0;
+  let windowStart = Date.now();
+  socket.use((_event, next) => {
+    const now = Date.now();
+    if (now - windowStart > EVENT_WINDOW_MS) {
+      windowStart = now;
+      count = 0;
+    }
+    count += 1;
+    if (count > MAX_EVENTS) return socket.disconnect(true);
+    next();
+  });
+};
 
 const safe = (handler) => async (payload) => {
   try {
@@ -112,6 +150,8 @@ const emitUnlocked = (locks) => {
 };
 
 io.on("connection", (socket) => {
+  limitEvents(socket);
+
   socket.on(
     "join-trip",
     safe(async (tripId) => {

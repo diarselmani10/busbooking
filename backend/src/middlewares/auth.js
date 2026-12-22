@@ -5,7 +5,8 @@ export const protect = (req, res, next) => {
   const token = authHeader && authHeader.split(" ")[1];
   if (!token) return res.status(401).json({ error: "No token provided" });
 
-  jwt.verify(token, process.env.JWT_SECRET, (err, decoded) => {
+  const options = { algorithms: ["HS256"] };
+  jwt.verify(token, process.env.JWT_SECRET, options, (err, decoded) => {
     if (err) {
       return res.status(401).json({ error: "Invalid or expired token" });
     }

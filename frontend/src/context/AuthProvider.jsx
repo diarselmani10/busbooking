@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { jwtDecode } from "jwt-decode";
 import { AuthContext } from "./AuthContext";
-import { refreshAccessToken } from "../Api.jsx";
+import { refreshAccessToken, endSession } from "../Api.jsx";
 import { reconnectSocket } from "../socket";
 
 function getUserFromToken() {
@@ -28,7 +28,17 @@ export function AuthProvider({ children }) {
 
   const logout = () => {
     localStorage.removeItem("token");
+    // The chat can mention trips and bookings; don't leave it for the next
+    // person on a shared computer.
+    try {
+      sessionStorage.removeItem("chatbot-messages");
+    } catch {
+      // Storage unavailable: nothing was saved.
+    }
     setUser(null);
+    endSession().catch((err) => {
+      console.error("Couldn't end the session on the server:", err);
+    });
   };
 
   const login = (token) => {

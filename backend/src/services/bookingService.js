@@ -40,6 +40,10 @@ export async function bookTripCore({ tripId, seats, userId }) {
     throw error;
   }
 
+  if (trip.date && trip.date <= new Date()) {
+    throw badRequest("This trip has already departed");
+  }
+
   const totalSeats = trip.bus?.totalSeats;
   const invalid = requestedSeats.filter(
     (s) => !Number.isInteger(s) || s < 1 || (totalSeats && s > totalSeats),

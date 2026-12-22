@@ -1,13 +1,22 @@
 import { useState, useContext } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import {
+  Link,
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
 import api from "../Api";
+import { startGoogleLogin } from "../utils/googleLogin";
 import "../styles/auth.css";
 import "../styles/navbar.css";
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const [searchParams] = useSearchParams();
+  const [error, setError] = useState(
+    searchParams.has("error") ? "Google login failed. Please try again." : "",
+  );
   const [loading, setLoading] = useState(false);
 
   const { login } = useContext(AuthContext);
@@ -16,9 +25,6 @@ export default function Login() {
   // Pages behind login (e.g. seat selection) send the user here with the
   // page they wanted in state.from; go back there after logging in.
   const from = location.state?.from;
-  const handleGoogleLogin = () => {
-    window.location.href = `${import.meta.env.VITE_API_URL}/api/auth/google`;
-  };
   const handleLogin = async (e) => {
     e.preventDefault();
     setError("");
@@ -61,7 +67,7 @@ export default function Login() {
           <div className="auth-divider"></div>
           <button
             type="button"
-            onClick={handleGoogleLogin}
+            onClick={startGoogleLogin}
             className="google-login-btn"
           >
             Continue with Google

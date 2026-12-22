@@ -7,7 +7,8 @@ export const getAllBookings = async (req, res, next) => {
     const bookings = await prisma.booking.findMany({
       include: {
         trip: true,
-        user: true,
+        // Never the whole user row: it contains the password hash.
+        user: { select: { id: true, name: true, email: true } },
       },
     });
     res.status(200).json(bookings);
@@ -19,7 +20,7 @@ export const getAllBookings = async (req, res, next) => {
 
 export const createBooking = async (req, res, next) => {
   try {
-    const { tripId, seats } = req.body;
+    const { tripId, seats } = req.body ?? {};
     const userId = req.user.id;
 
     const { booking, allBookedSeats, requestedSeats } = await bookTripCore({

@@ -125,16 +125,7 @@ describe("Trip Controller Tests", () => {
       date: new Date("2024-07-01T10:00:00Z"),
       busId: 1,
       price: 25.5,
-      bookings: [
-        {
-          id: 1,
-          bookedSeats: [
-            { seatNumber: 1 },
-            { seatNumber: 2 },
-            { seatNumber: 3 },
-          ],
-        },
-      ],
+      bookedSeats: [{ seatNumber: 1 }, { seatNumber: 2 }, { seatNumber: 3 }],
     });
 
     const req = { params: { id: tripId.toString() } };
@@ -148,10 +139,8 @@ describe("Trip Controller Tests", () => {
     expect(prisma.trip.findUnique).toHaveBeenCalledWith({
       where: { id: tripId },
       include: {
-        bookings: {
-          include: { bookedSeats: true },
-        },
         bus: true,
+        bookedSeats: { select: { seatNumber: true } },
       },
     });
 
@@ -163,16 +152,6 @@ describe("Trip Controller Tests", () => {
       date: new Date("2024-07-01T10:00:00Z"),
       busId: 1,
       price: 25.5,
-      bookings: [
-        {
-          id: 1,
-          bookedSeats: [
-            { seatNumber: 1 },
-            { seatNumber: 2 },
-            { seatNumber: 3 },
-          ],
-        },
-      ],
       bookedSeats: [1, 2, 3],
     });
   });

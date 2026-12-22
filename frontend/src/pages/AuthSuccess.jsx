@@ -1,9 +1,11 @@
 import { useEffect, useContext, useRef } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
+import { finishGoogleLogin } from "../utils/googleLogin";
 import "../styles/navbar.css";
+
 export default function AuthSuccess() {
-  const [searchParams] = useSearchParams();
+  const { hash } = useLocation();
   const navigate = useNavigate();
   const { login } = useContext(AuthContext);
   const handled = useRef(false);
@@ -12,14 +14,17 @@ export default function AuthSuccess() {
     // Guard against running twice (StrictMode / login identity changes).
     if (handled.current) return;
     handled.current = true;
-    const token = searchParams.get("token");
-    if (token) {
+    try {
+      const token = finishGoogleLogin(hash);
+      if (!token) throw new Error("This login wasn't started in this tab");
       login(token);
-      navigate("/homepage");
-    } else {
-      navigate("/login?error=oauth_failed");
+      // Replace, so the address holding the token isn't kept in the history.
+      navigate("/homepage", { replace: true });
+    } catch (err) {
+      console.error("Google login failed:", err);
+      navigate("/login?error=oauth_failed", { replace: true });
     }
-  }, [searchParams, login, navigate]);
+  }, [hash, login, navigate]);
 
   return <p>Signing you in...</p>;
 }

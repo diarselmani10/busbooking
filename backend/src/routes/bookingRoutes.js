@@ -7,10 +7,11 @@ import {
 } from "../controllers/bookingController.js";
 
 import { protect, isAdmin } from "../middlewares/auth.js";
+import { bookingLimiter } from "../middlewares/rateLimit.js";
 
 const router = express.Router();
 
-router.post("/", protect, createBooking);
+router.post("/", protect, bookingLimiter, createBooking);
 router.get("/my", protect, getMyBookings);
 router.get("/:id", protect, getBookingById);
 

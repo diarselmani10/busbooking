@@ -10,24 +10,42 @@ const api = axios.create({
 // shares one in-flight refresh instead.
 let refreshing = null;
 
+// Other tabs share the same cookie, so take turns with them too. If another
+// tab refreshed while we waited, use the token it stored.
+const refreshOnce = async (staleToken) => {
+  const current = localStorage.getItem("token");
+  if (current && current !== staleToken) return current;
+  const res = await axios.post(
+    import.meta.env.VITE_API_URL + "/api/auth/refresh",
+    {},
+    { withCredentials: true },
+  );
+  localStorage.setItem("token", res.data.token);
+  return res.data.token;
+};
+
 export const refreshAccessToken = () => {
   if (!refreshing) {
-    refreshing = axios
-      .post(
-        import.meta.env.VITE_API_URL + "/api/auth/refresh",
-        {},
-        { withCredentials: true },
-      )
-      .then((res) => {
-        localStorage.setItem("token", res.data.token);
-        return res.data.token;
-      })
-      .finally(() => {
-        refreshing = null;
-      });
+    const stale = localStorage.getItem("token");
+    const run = () => refreshOnce(stale);
+    refreshing = (
+      navigator.locks
+        ? navigator.locks.request("refresh-token", run)
+        : run()
+    ).finally(() => {
+      refreshing = null;
+    });
   }
   return refreshing;
 };
+
+/** End the session on the server so the refresh cookie stops working. */
+export const endSession = () =>
+  axios.post(
+    import.meta.env.VITE_API_URL + "/api/auth/logout",
+    {},
+    { withCredentials: true },
+  );
 
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem("token");
@@ -46,6 +64,8 @@ api.interceptors.response.use(
     if (
       error.response &&
       error.response.status === 401 &&
+      // A wrong password isn't an expired session.
+      !originalRequest.url?.startsWith("/auth/") &&
       !originalRequest._retry
     ) {
       originalRequest._retry = true;

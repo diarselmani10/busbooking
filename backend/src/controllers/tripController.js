@@ -34,6 +34,13 @@ export const createTrip = async (req, res, next) => {
 export const searchTrips = async (req, res, next) => {
   try {
     const { from, to, date } = req.query;
+    // A repeated parameter (?from=a&from=b) arrives as an array.
+    if ([from, to, date].some((v) => v !== undefined && typeof v !== "string")) {
+      return res.status(400).json({ error: "Invalid search parameters" });
+    }
+    if (date && Number.isNaN(Date.parse(date))) {
+      return res.status(400).json({ error: "Invalid date" });
+    }
     if (!from && !to && !date) {
       return res
         .status(400)
@@ -50,17 +57,17 @@ export const searchTrips = async (req, res, next) => {
 };
 export const getTripById = async (req, res, next) => {
   try {
-    const tripId = parseInt(req.params.id);
+    const tripId = Number(req.params.id);
+    if (!Number.isInteger(tripId) || tripId <= 0 || tripId > 2147483647) {
+      return res.status(400).json({ error: "Invalid trip ID" });
+    }
 
     const trip = await prisma.trip.findUnique({
       where: { id: tripId },
       include: {
         bus: true,
-        bookings: {
-          include: {
-            bookedSeats: true,
-          },
-        },
+        // Public endpoint: which seats are taken, never who booked them.
+        bookedSeats: { select: { seatNumber: true } },
       },
     });
 
@@ -68,13 +75,9 @@ export const getTripById = async (req, res, next) => {
       return res.status(404).json({ error: "Trip not found" });
     }
 
-    const bookedSeats = trip.bookings?.flatMap((b) =>
-      b.bookedSeats.map((s) => s.seatNumber),
-    );
-
     res.status(200).json({
       ...trip,
-      bookedSeats,
+      bookedSeats: trip.bookedSeats.map((s) => s.seatNumber),
     });
   } catch (error) {
     next(error);

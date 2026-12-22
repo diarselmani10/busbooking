@@ -26,6 +26,12 @@ function addDays(baseDate, days) {
 }
 
 async function main() {
+  // This wipes every table and creates an admin whose password is public in
+  // this repository, so it must never touch the live database.
+  if (process.env.NODE_ENV === "production" || process.env.RENDER) {
+    throw new Error("Refusing to seed a production database.");
+  }
+
   console.log("🚀 Starting clean relational seed with dynamic dates...");
 
   // 1️⃣ Safe Cascading Truncation Block via Interactive Transaction

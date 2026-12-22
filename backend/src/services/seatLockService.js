@@ -4,6 +4,10 @@ import { MAX_SEATS_PER_BOOKING } from "./bookingService.js";
 // How long a seat stays held without being booked.
 export const LOCK_TTL_MS = 5 * 60 * 1000;
 
+// Enough for a full group on an outbound and a return trip. Without it one
+// account could hold seats on every bus at once.
+export const MAX_HELD_SEATS = MAX_SEATS_PER_BOOKING * 2;
+
 const isPositiveInt = (n) => Number.isInteger(n) && n > 0;
 
 /** Seats currently held (not expired) on a trip. */
@@ -25,9 +29,10 @@ export async function lockSeat({ tripId, seat, userId, socketId }) {
 
   const trip = await prisma.trip.findUnique({
     where: { id: tripId },
-    select: { bus: { select: { totalSeats: true } } },
+    select: { date: true, bus: { select: { totalSeats: true } } },
   });
   if (!trip || seat > trip.bus.totalSeats) return false;
+  if (trip.date <= new Date()) return false; // already departed
 
   const booked = await prisma.bookedSeat.findUnique({
     where: { tripId_seatNumber: { tripId, seatNumber: seat } },
@@ -36,9 +41,9 @@ export async function lockSeat({ tripId, seat, userId, socketId }) {
 
   try {
     return await prisma.$transaction(async (tx) => {
-      // Serialize lock attempts per (trip, user) so concurrent requests can't
-      // all pass the per-user cap check before any of them is saved.
-      await tx.$executeRaw`SELECT pg_advisory_xact_lock(${tripId}::int, ${userId}::int)`;
+      // Serialize lock attempts per user so concurrent requests can't all pass
+      // the cap checks below before any of them is saved.
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(${userId}::int)`;
 
       const now = new Date();
 
@@ -59,10 +64,13 @@ export async function lockSeat({ tripId, seat, userId, socketId }) {
         return true;
       }
 
-      const held = await tx.seatLock.count({
-        where: { tripId, userId, expiresAt: { gt: now } },
+      const held = await tx.seatLock.findMany({
+        where: { userId, expiresAt: { gt: now } },
+        select: { tripId: true },
       });
-      if (held >= MAX_SEATS_PER_BOOKING) return false;
+      if (held.length >= MAX_HELD_SEATS) return false;
+      const onThisTrip = held.filter((lock) => lock.tripId === tripId);
+      if (onThisTrip.length >= MAX_SEATS_PER_BOOKING) return false;
 
       // An expired hold on this seat no longer counts.
       await tx.seatLock.deleteMany({

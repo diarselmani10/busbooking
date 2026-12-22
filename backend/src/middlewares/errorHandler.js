@@ -15,7 +15,10 @@ export const errorHandler = (err, req, res, next) => {
       .json({ error: "Invalid reference — related record does not exist" });
   }
 
-  res.status(err.status || 500).json({
-    error: err.message || "Something went wrong",
+  // Only errors we raised on purpose carry a 4xx status. Anything else may
+  // describe the code or the database, so it stays in the server log.
+  const status = err.status >= 400 && err.status < 500 ? err.status : 500;
+  res.status(status).json({
+    error: status < 500 && err.message ? err.message : "Something went wrong",
   });
 };

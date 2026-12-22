@@ -37,21 +37,21 @@ export async function searchTripsCore({ from, to, date }) {
       bus && _count ? Math.max(bus.totalSeats - _count.bookedSeats, 0) : undefined,
   }));
 }
+
 export async function getTripByIdCore(tripId) {
   const trip = await prisma.trip.findUnique({
     where: { id: tripId },
     include: {
-      bookings: { include: { bookedSeats: true } },
+      bus: { select: { totalSeats: true } },
+      bookedSeats: { select: { seatNumber: true } },
     },
   });
 
   if (!trip) {
-    throw new Error("Trip not found");
+    const error = new Error("Trip not found");
+    error.status = 404;
+    throw error;
   }
-
-  const bookedSeats = trip.bookings.flatMap((b) =>
-    b.bookedSeats.map((s) => s.seatNumber),
-  );
 
   return {
     id: trip.id,
@@ -59,6 +59,8 @@ export async function getTripByIdCore(tripId) {
     to: trip.to,
     date: trip.date,
     price: trip.price,
-    bookedSeats, // so the model can also tell if a seat is already taken
+    totalSeats: trip.bus.totalSeats,
+    // so the model can also tell if a seat is already taken
+    bookedSeats: trip.bookedSeats.map((s) => s.seatNumber),
   };
 }
