@@ -1,9 +1,9 @@
 /* ==========================================================
-   Chatbot widget (Meta style)
+   Chatbot widget
    Uses variables defined in navbar.css
    ========================================================== */
 
-/* ---------- Floating toggle button (cobalt circle) ---------- */
+/* ---------- Floating toggle button ---------- */
 .chatbot-toggle-btn {
   position: fixed;
   bottom: 24px;
@@ -43,7 +43,7 @@
 .chatbot-icon-btn:focus-visible,
 .chatbot-chip:focus-visible,
 .chatbot-container button[type="submit"]:focus-visible {
-  outline: 2px solid var(--fb-blue);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 
@@ -58,7 +58,7 @@
   max-height: calc(100vh - 140px);
   background-color: var(--canvas);
   border: 1px solid var(--hairline-soft);
-  border-radius: var(--r-xxl);
+  border-radius: 14px;
   box-shadow:
     rgba(20, 22, 26, 0.12) 0 12px 32px,
     rgba(20, 22, 26, 0.08) 0 2px 6px;
@@ -79,10 +79,9 @@
 
 /* ---------- Header ---------- */
 .chatbot-header {
-  background-color: var(--canvas);
-  color: var(--ink-deep);
+  background-color: var(--primary);
+  color: var(--on-primary);
   padding: 14px 16px 14px 20px;
-  border-bottom: 1px solid var(--hairline-soft);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -101,8 +100,8 @@
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  background-color: var(--primary);
-  color: var(--on-primary);
+  background-color: var(--accent);
+  color: var(--ink-deep);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -110,8 +109,7 @@
 
 .chatbot-name {
   font-weight: 700;
-  font-size: 15px;
-  letter-spacing: -0.16px;
+  font-size: 16px;
 }
 
 .chatbot-status {
@@ -119,15 +117,14 @@
   align-items: center;
   gap: 6px;
   margin-top: 2px;
-  font-size: 12px;
-  color: var(--steel);
+  font-size: 14px;
 }
 
 .chatbot-dot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background-color: var(--success);
+  background-color: #7be3a4;
 }
 
 .chatbot-actions {
@@ -136,8 +133,8 @@
 }
 
 .chatbot-icon-btn {
-  width: 32px;
-  height: 32px;
+  width: 40px;
+  height: 40px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -173,33 +170,32 @@
 .chatbot-message {
   max-width: 82%;
   padding: 10px 16px;
-  border-radius: 20px;
-  font-size: 14px;
+  border-radius: 14px;
+  font-size: 16px;
   line-height: 1.43;
-  letter-spacing: -0.14px;
   white-space: pre-wrap;
   word-wrap: break-word;
 }
 
-/* User: black pill-like bubble */
+/* User */
 .chatbot-message.user {
   align-self: flex-end;
-  background-color: var(--ink-deep);
+  background-color: var(--primary);
   color: #fff;
-  border-bottom-right-radius: 6px;
+  border-bottom-right-radius: 4px;
 }
 
-/* Assistant: soft cloud surface */
+/* Assistant */
 .chatbot-message.assistant {
   align-self: flex-start;
   background-color: var(--surface-soft);
   color: var(--ink);
-  border-bottom-left-radius: 6px;
+  border-bottom-left-radius: 4px;
 }
 
 .chatbot-message.assistant.error {
-  background-color: #fdecee;
-  color: #a3132b;
+  background-color: var(--critical-soft);
+  color: var(--critical-ink);
 }
 
 /* New messages ease in */
@@ -262,13 +258,12 @@
   margin: 0;
   font-size: 18px;
   font-weight: 700;
-  letter-spacing: -0.2px;
   color: var(--ink-deep);
 }
 
 .chatbot-welcome-text {
   margin: 0 0 10px;
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.43;
   color: var(--steel);
 }
@@ -282,12 +277,12 @@
 
 .chatbot-chip {
   font-family: var(--font);
-  font-size: 13px;
+  font-size: 15px;
   text-align: left;
   color: var(--primary);
   background: var(--canvas);
   border: 1px solid var(--hairline);
-  border-radius: var(--r-full);
+  border-radius: var(--r-md);
   padding: 8px 14px;
   cursor: pointer;
   transition:
@@ -308,30 +303,28 @@
   gap: 12px;
   border-top: 1px solid var(--hairline-soft);
   padding: 14px 16px;
-  font-size: 13px;
+  font-size: 15px;
   color: var(--charcoal);
 }
 
 .chatbot-login-btn {
   flex: none;
-  background-color: var(--primary);
-  color: var(--on-primary);
-  border-radius: var(--r-full);
+  background-color: var(--accent);
+  color: var(--ink-deep);
+  border-radius: var(--r-md);
   padding: 10px 20px;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 700;
   text-decoration: none;
 }
 
 .chatbot-login-btn:hover {
-  background-color: var(--primary-deep);
+  background-color: var(--accent-deep);
 }
 
 /* ---------- Input row ---------- */
 .chatbot-container form {
   display: flex;
-  /* auth.css sets a global column layout on every form */
-  flex-direction: row;
   align-items: center;
   border-top: 1px solid var(--hairline-soft);
   padding: 12px 16px;
@@ -345,27 +338,27 @@
   height: 44px;
   box-sizing: border-box;
   border: 1px solid var(--hairline);
-  border-radius: var(--r-full);
+  border-radius: var(--r-md);
   padding: 0 18px;
   font-family: var(--font);
-  font-size: 14px;
+  font-size: 16px;
   color: var(--ink);
   background: var(--canvas);
   outline: none;
 }
 
 .chatbot-container input:focus {
-  border: 2px solid var(--fb-blue);
+  border: 2px solid var(--primary);
   padding: 0 17px;
 }
 
-/* Send = cobalt pill (it's a commerce/action CTA) */
+/* Send */
 .chatbot-container button[type="submit"] {
   flex: none;
   width: 44px;
   height: 44px;
-  background-color: var(--primary);
-  color: var(--on-primary);
+  background-color: var(--accent);
+  color: var(--ink-deep);
   border: none;
   border-radius: 50%;
   padding: 0;
@@ -378,12 +371,12 @@
 
 .chatbot-container button[type="submit"]:hover:not(:disabled),
 .chatbot-container button[type="submit"]:active:not(:disabled) {
-  background-color: var(--primary-deep);
+  background-color: var(--accent-deep);
 }
 
 .chatbot-container button[type="submit"]:disabled {
-  background-color: var(--disabled);
-  color: #fff;
+  background-color: var(--hairline-soft);
+  color: var(--steel);
   cursor: not-allowed;
 }
 

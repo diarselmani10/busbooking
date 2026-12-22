@@ -1,9 +1,8 @@
 import { useState, useContext } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
 import api from "../Api";
-import "../styles/auth.css";
-import "../styles/navbar.css";
+import AuthLayout from "../components/AuthLayout.jsx";
 
 export default function Register() {
   const [email, setEmail] = useState("");
@@ -13,6 +12,9 @@ export default function Register() {
   const [loading, setLoading] = useState(false);
 
   const navigate = useNavigate();
+  const location = useLocation();
+  // The page that asked for a login (e.g. seat selection), if there was one.
+  const from = location.state?.from;
   const { login } = useContext(AuthContext);
 
   const handleRegister = async (e) => {
@@ -28,7 +30,9 @@ export default function Register() {
       });
 
       login(res.data.token);
-      navigate("/homepage");
+      navigate(from ? `${from.pathname}${from.search || ""}` : "/", {
+        replace: true,
+      });
     } catch (err) {
       setError(err.response?.data?.error || "Register failed");
     } finally {
@@ -37,45 +41,52 @@ export default function Register() {
   };
 
   return (
-    <div className="auth-container">
-      <div className="auth-card">
-        <h1>Register</h1>
-
-        <form onSubmit={handleRegister}>
+    <AuthLayout title="Create an account" error={error}>
+      <form onSubmit={handleRegister}>
+        <label className="field">
+          Name
           <input
             type="text"
-            placeholder="Username"
+            autoComplete="name"
+            required
             value={username}
             onChange={(e) => setUsername(e.target.value)}
           />
-
+        </label>
+        <label className="field">
+          Email
           <input
             type="email"
-            placeholder="Email"
+            autoComplete="email"
+            required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
-
+        </label>
+        <label className="field">
+          Password
           <input
             type="password"
-            placeholder="Password"
+            autoComplete="new-password"
+            required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
-
-          <button type="submit" disabled={loading}>
-            {loading ? "Registering..." : "Register"}
-          </button>
-
-          <div className="auth-link">
-            <Link to="/login">
-              <button type="button">Go to Login</button>
-            </Link>
-          </div>
-        </form>
-
-        {error && <p className="auth-error">{error}</p>}
-      </div>
-    </div>
+        </label>
+        <button
+          type="submit"
+          className="btn btn-primary btn-block"
+          disabled={loading}
+        >
+          {loading ? "Creating your account…" : "Create account"}
+        </button>
+      </form>
+      <p>
+        Already have an account?{" "}
+        <Link to="/login" state={location.state}>
+          Log in
+        </Link>
+      </p>
+    </AuthLayout>
   );
 }

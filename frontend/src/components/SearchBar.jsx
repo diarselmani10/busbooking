@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import CityInput from "./CityInput.jsx";
-import { SearchIcon, SwapIcon } from "./Icons.jsx";
-import { todayInput } from "../utils/format.js";
+import { SwapIcon } from "./Icons.jsx";
+import { addDays, todayInput } from "../utils/format.js";
 import { CITIES, MAX_PASSENGERS } from "../utils/constants.js";
 
 // Match a typed city to its canonical spelling ("prishtina" -> "Prishtina").
@@ -9,7 +9,7 @@ const normalizeCity = (value) =>
   CITIES.find((c) => c.toLowerCase() === value.trim().toLowerCase()) ??
   value.trim();
 
-export default function SearchBar({ initial, onSearch }) {
+export default function SearchBar({ initial, onSearch, compact }) {
   const [from, setFrom] = useState(initial.from);
   const [to, setTo] = useState(initial.to);
   const [date, setDate] = useState(initial.date);
@@ -47,8 +47,18 @@ export default function SearchBar({ initial, onSearch }) {
     setTo(from);
   };
 
+  const today = todayInput();
+  const quickDates = [
+    ["Today", today],
+    ["Tomorrow", addDays(today, 1)],
+  ];
+
   return (
-    <form className="search-bar" onSubmit={submit} noValidate>
+    <form
+      className={`search-bar${compact ? " compact" : ""}`}
+      onSubmit={submit}
+      noValidate
+    >
       <div className="sb-route">
         <CityInput
           label="From"
@@ -83,8 +93,8 @@ export default function SearchBar({ initial, onSearch }) {
           id="sb-date"
           type="date"
           value={date}
-          min={todayInput()}
-          onChange={(e) => setDate(e.target.value || todayInput())}
+          min={today}
+          onChange={(e) => setDate(e.target.value || today)}
         />
       </div>
 
@@ -104,9 +114,23 @@ export default function SearchBar({ initial, onSearch }) {
       </div>
 
       <button type="submit" className="sb-submit">
-        <SearchIcon size={20} />
-        <span>Search</span>
+        Search
       </button>
+
+      {!compact && (
+        <div className="sb-quick">
+          {quickDates.map(([label, day]) => (
+            <button
+              key={label}
+              type="button"
+              aria-pressed={date === day}
+              onClick={() => setDate(day)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
 
       {error && (
         <p className="sb-error" role="alert">

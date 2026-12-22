@@ -44,13 +44,10 @@ const MyBookings = () => {
 
   return (
     <div className="bookings-page">
-      <div className="container bookings-inner">
-        <header className="bookings-head">
-          <div>
-            <h1>My bookings</h1>
-            <p>All your bus tickets in one place.</p>
-          </div>
-          <div className="segmented" role="tablist" aria-label="Bookings">
+      <header className="page-band">
+        <div className="container bookings-head">
+          <h1>My bookings</h1>
+          <div className="band-tabs" role="tablist" aria-label="Bookings">
             {[
               ["upcoming", "Upcoming", upcoming.length],
               ["past", "Past", past.length],
@@ -60,18 +57,19 @@ const MyBookings = () => {
                 type="button"
                 role="tab"
                 aria-selected={tab === id}
-                className={tab === id ? "active" : ""}
                 onClick={() => setTab(id)}
               >
                 {label}
-                {bookings && <span className="tab-count">{count}</span>}
+                {bookings && `, ${count}`}
               </button>
             ))}
           </div>
-        </header>
+        </div>
+      </header>
 
+      <div className="container page-body">
         {error && (
-          <div className="alert alert-error bookings-error" role="alert">
+          <div className="alert alert-error" role="alert">
             {error}
           </div>
         )}
@@ -80,11 +78,8 @@ const MyBookings = () => {
           <div className="ticket-list" aria-label="Loading bookings">
             {[0, 1].map((i) => (
               <div key={i} className="ticket ticket-skeleton">
-                <div className="ticket-main">
-                  <span className="sk sk-sm" />
-                  <span className="sk sk-lg" />
-                  <span className="sk sk-md" />
-                </div>
+                <span className="sk sk-lg" />
+                <span className="sk sk-md" />
               </div>
             ))}
           </div>

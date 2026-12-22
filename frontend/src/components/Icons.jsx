@@ -41,13 +41,6 @@ export const CalendarIcon = make(
   </>,
 );
 
-export const UserIcon = make(
-  <>
-    <circle cx="12" cy="8" r="4" />
-    <path d="M4 21a8 8 0 0 1 16 0" />
-  </>,
-);
-
 export const PinIcon = make(
   <>
     <path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z" />
@@ -66,24 +59,9 @@ export const ArrowRightIcon = make(<path d="M5 12h14M13 6l6 6-6 6" />);
 
 export const ArrowLeftIcon = make(<path d="M19 12H5M11 18l-6-6 6-6" />);
 
-export const ChevronLeftIcon = make(<path d="m15 18-6-6 6-6" />);
-
-export const ChevronRightIcon = make(<path d="m9 18 6-6-6-6" />);
-
-export const CheckIcon = make(<path d="M20 6 9 17l-5-5" />);
-
-export const CheckCircleIcon = make(
-  <>
-    <circle cx="12" cy="12" r="9" />
-    <path d="m8 12 3 3 5-6" />
-  </>,
-);
-
 export const SeatIcon = make(
   <path d="M7 13V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v7M5 13h14v4H5zM7 17v3M17 17v3" />,
 );
-
-export const ZapIcon = make(<path d="M13 2 4 14h7l-1 8 9-12h-7z" />);
 
 export const TicketIcon = make(
   <path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4zM14 6v12" />,
@@ -93,25 +71,10 @@ export const ChatIcon = make(
   <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />,
 );
 
-export const ClockIcon = make(
-  <>
-    <circle cx="12" cy="12" r="9" />
-    <path d="M12 7v5l3 2" />
-  </>,
-);
-
 export const AlertIcon = make(
   <>
     <circle cx="12" cy="12" r="9" />
     <path d="M12 8v5M12 16h.01" />
-  </>,
-);
-
-export const SteeringIcon = make(
-  <>
-    <circle cx="12" cy="12" r="9" />
-    <circle cx="12" cy="12" r="2.5" />
-    <path d="M12 14.5V21M9.6 11.2 3.3 9.6M14.4 11.2l6.3-1.6" />
   </>,
 );
 

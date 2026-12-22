@@ -1,11 +1,8 @@
-import { useState } from "react";
 import Chatbot from "./Chatbot";
 import { ChatIcon, CloseIcon } from "./ChatIcons.jsx";
 import "../styles/chatbot.css";
 
-export default function ChatbotWidget() {
-  const [open, setOpen] = useState(false);
-
+export default function ChatbotWidget({ open, setOpen }) {
   return (
     <>
       {open && <Chatbot onClose={() => setOpen(false)} />}

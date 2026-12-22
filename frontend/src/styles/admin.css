@@ -1,78 +1,52 @@
-.admin-container {
-  max-width: 600px;
-  margin: 40px auto;
-  padding: 25px;
-  background: #ffffff;
-  border-radius: 10px;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
-}
+/* ==========================================================
+   Admin forms and the list of all trips
+   ========================================================== */
 
-.admin-container h1,
-.admin-container h2 {
-  margin-bottom: 20px;
-  color: #333;
-}
-
-/* Forms */
 .admin-form {
+  max-width: 520px;
+  padding: 28px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 18px;
+  border-radius: var(--r-lg);
+  background: var(--canvas);
+  box-shadow: var(--shadow-sm);
 }
 
-.admin-form input,
-.admin-form select {
-  padding: 10px;
-  border-radius: 6px;
-  border: 1px solid #ccc;
-  font-size: 14px;
+.table-wrap {
+  overflow-x: auto;
 }
 
-.admin-form input:focus,
-.admin-form select:focus {
-  border-color: #4f46e5;
-  outline: none;
+.table-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--canvas);
+  font-variant-numeric: tabular-nums;
 }
 
-/* Buttons */
-.admin-form button,
-.admin-action-btn {
-  padding: 10px;
-  background: #4f46e5;
-  color: white;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
+.table-wrap th,
+.table-wrap td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--hairline-soft);
+  text-align: left;
+  white-space: nowrap;
 }
 
-.admin-form button:hover,
-.admin-action-btn:hover {
-  background: #4338ca;
+.table-wrap td:first-child {
+  font-weight: 600;
 }
 
-/* Messages */
-.admin-message {
-  margin-bottom: 15px;
-  font-weight: 500;
+.table-wrap :is(th, td):last-child {
+  text-align: right;
 }
 
-.admin-message.success {
-  color: green;
-}
-
-.admin-message.error {
-  color: red;
-}
-
-/* Dashboard */
-.admin-dashboard {
-  max-width: 900px;
-  margin: 40px auto;
-  padding: 20px;
-}
-
-.admin-actions {
-  display: flex;
-  gap: 20px;
-  margin-top: 30px;
+@media (max-width: 760px) {
+  .admin-form {
+    padding: 20px 16px;
+  }
+  .table-wrap th,
+  .table-wrap td {
+    padding: 12px 6px;
+    font-size: 15px;
+  }
 }

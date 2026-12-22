@@ -1,71 +1,77 @@
 /* ==========================================================
-   My bookings
+   My bookings: tabs that sit on the edge of the blue band
    ========================================================== */
 
-.bookings-page {
-  background: var(--page);
-  padding: 40px 0 64px;
-  min-height: calc(100vh - 64px);
-  box-sizing: border-box;
-}
-
-.bookings-inner {
-  max-width: 860px;
+.bookings-page .page-band {
+  padding-bottom: 0;
 }
 
 .bookings-head {
   display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
   flex-wrap: wrap;
-  gap: 16px;
-  margin-bottom: 24px;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
 }
 
 .bookings-head h1 {
-  font-size: 32px;
-  font-weight: 700;
-  letter-spacing: -0.6px;
+  margin-bottom: 20px;
 }
 
-.bookings-head p {
-  margin-top: 4px;
-  color: var(--steel);
+.band-tabs {
+  display: flex;
+  gap: 8px;
 }
 
-.tab-count {
-  margin-left: 6px;
-  padding: 0 7px;
-  border-radius: var(--r-full);
-  background: var(--hairline-soft);
-  color: var(--charcoal);
-  font-size: 12px;
+.band-tabs button {
+  min-height: 52px;
+  padding: 0 24px;
+  border: none;
+  border-radius: 10px 10px 0 0;
+  background: var(--primary-dark);
+  color: var(--on-primary);
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
-.segmented button.active .tab-count {
-  background: var(--primary-soft);
-  color: var(--primary);
+.band-tabs button[aria-selected="true"] {
+  background: var(--page);
+  color: var(--ink);
 }
 
-.bookings-error {
-  margin-bottom: 16px;
+.band-tabs button:focus-visible {
+  outline-offset: -5px;
+}
+
+.bookings-page .alert {
+  margin-bottom: 20px;
 }
 
 .ticket-list {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 20px;
 }
 
 .ticket-skeleton {
-  grid-template-columns: 1fr;
+  display: block;
+  min-height: 140px;
+  padding: 28px;
 }
 
-@media (max-width: 640px) {
-  .bookings-page {
-    padding: 24px 0 48px;
+@media (max-width: 760px) {
+  .bookings-head {
+    gap: 0;
   }
   .bookings-head h1 {
-    font-size: 26px;
+    margin-bottom: 14px;
+  }
+  .band-tabs {
+    width: 100%;
+  }
+  .band-tabs button {
+    flex: 1;
+    padding: 0 12px;
   }
 }

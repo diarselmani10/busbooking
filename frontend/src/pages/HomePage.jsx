@@ -5,20 +5,14 @@ import SearchBar from "../components/SearchBar.jsx";
 import { MAX_PASSENGERS } from "../utils/constants.js";
 import TripCard, { TripCardSkeleton } from "../components/TripCard.jsx";
 import ChatbotWidget from "../components/ChatbotWidget.jsx";
-import {
-  ArrowRightIcon,
-  ChatIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  SeatIcon,
-  TicketIcon,
-  ZapIcon,
-  BusIcon,
-} from "../components/Icons.jsx";
+import { BusDrawing, Landscape } from "../components/BusArt.jsx";
+import { ArrowRightIcon, BusIcon } from "../components/Icons.jsx";
 import {
   addDays,
   formatDay,
   formatLongDay,
+  formatPrice,
+  formatTime,
   isSunday,
   pluralize,
   todayInput,
@@ -35,33 +29,34 @@ const POPULAR_ROUTES = [
   ["Prizren", "Peja"],
 ];
 
-const FEATURES = [
+const FAQS = [
   {
-    icon: SeatIcon,
-    title: "Live seat map",
-    text: "See which seats are free, taken or being picked by someone else, in real time.",
+    q: "How long is my seat held?",
+    a: "Five minutes from when you pick it. Nobody else can book it during that time.",
   },
   {
-    icon: ZapIcon,
-    title: "Instant confirmation",
-    text: "Your seats are confirmed the moment you book. No waiting, no phone calls.",
+    q: "How many seats can I book?",
+    a: `Up to ${MAX_PASSENGERS} seats per trip on one account.`,
   },
+  { q: "Do buses run on Sundays?", a: "No. Buses run Monday to Saturday." },
   {
-    icon: TicketIcon,
-    title: "All tickets in one place",
-    text: "Find every upcoming and past trip under My bookings.",
-  },
-  {
-    icon: ChatIcon,
-    title: "Booking assistant",
-    text: "Ask the chat assistant in English or Albanian and let it book for you.",
+    q: "Where do I find my ticket?",
+    a: "Under My bookings, right after you book.",
   },
 ];
 
-const SORTS = [
-  { id: "time", label: "Earliest" },
-  { id: "price", label: "Cheapest" },
+const TIMES = [
+  { id: "morning", label: "Morning, before 12:00", from: 0, to: 12 },
+  { id: "afternoon", label: "Afternoon, 12:00 to 17:00", from: 12, to: 17 },
+  { id: "evening", label: "Evening, from 17:00", from: 17, to: 24 },
 ];
+
+const inTime = (trip, time) => {
+  const hour = new Date(trip.date).getHours();
+  return hour >= time.from && hour < time.to;
+};
+
+const isFull = (trip) => trip.seatsLeft === 0;
 
 const readQuery = (params) => {
   const today = todayInput();
@@ -89,6 +84,12 @@ const HomePage = () => {
   // "the newest results are for a different search".
   const [results, setResults] = useState({ key: null, trips: [], error: "" });
   const [sort, setSort] = useState("time");
+  const [times, setTimes] = useState([]);
+  const [hideFull, setHideFull] = useState(false);
+  // Phones only: the search form and filters stay folded until asked for.
+  const [editing, setEditing] = useState(false);
+  const [showFilters, setShowFilters] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
   const loading = searched && results.key !== searchKey;
 
   useEffect(() => {
@@ -117,13 +118,29 @@ const HomePage = () => {
   }, [searched, searchKey, query.from, query.to, query.date]);
 
   const trips = useMemo(() => {
-    const list = [...results.trips];
+    const list = results.trips.filter(
+      (trip) =>
+        (!times.length ||
+          TIMES.some((t) => times.includes(t.id) && inTime(trip, t))) &&
+        !(hideFull && isFull(trip)),
+    );
     if (sort === "price") list.sort((a, b) => a.price - b.price);
     else list.sort((a, b) => new Date(a.date) - new Date(b.date));
     return list;
-  }, [results.trips, sort]);
+  }, [results.trips, sort, times, hideFull]);
+
+  const toggleTime = (id) =>
+    setTimes((prev) =>
+      prev.includes(id) ? prev.filter((t) => t !== id) : [...prev, id],
+    );
+
+  const clearFilters = () => {
+    setTimes([]);
+    setHideFull(false);
+  };
 
   const search = (next) => {
+    setEditing(false);
     setParams({
       from: next.from,
       to: next.to,
@@ -142,58 +159,60 @@ const HomePage = () => {
   const stripStart =
     addDays(query.date, -3) < today ? today : addDays(query.date, -3);
   const days = Array.from({ length: 7 }, (_, i) => addDays(stripStart, i));
-  const cheapest = trips.length ? Math.min(...trips.map((t) => t.price)) : null;
-  // Only highlight the cheapest trip when prices actually differ.
-  const showCheapest = trips.some((t) => t.price !== cheapest);
+  const sorts = trips.length
+    ? [
+        {
+          id: "time",
+          label: "Earliest",
+          value: formatTime(Math.min(...trips.map((t) => new Date(t.date)))),
+        },
+        {
+          id: "price",
+          label: "Cheapest",
+          value: formatPrice(Math.min(...trips.map((t) => t.price))),
+        },
+      ]
+    : [];
+  const hasResults = !loading && results.trips.length > 0;
+
+  // Remount when the URL changes so the fields show that search.
+  const searchBar = (
+    <SearchBar
+      key={params.toString()}
+      initial={query}
+      onSearch={search}
+      compact={searched}
+    />
+  );
 
   return (
     <div className="home">
-      <section className={`hero${searched ? " hero-compact" : ""}`}>
-        <div className="hero-inner">
-          {!searched && (
-            <>
-              <h1>Bus tickets across Kosovo</h1>
-              <p className="hero-sub">
-                Compare departures, choose your seat on a live seat map and book
-                in seconds.
-              </p>
-            </>
-          )}
-          {/* Remount when the URL changes so the fields show that search */}
-          <SearchBar
-            key={params.toString()}
-            initial={query}
-            onSearch={search}
-          />
-        </div>
-      </section>
-
       {searched ? (
-        <section className="results container" aria-live="polite">
-          <header className="results-head">
-            <div>
-              <h2 className="results-title">
-                {query.from}
-                <ArrowRightIcon size={22} />
-                {query.to}
-              </h2>
-              <p className="results-sub">
-                {formatLongDay(`${query.date}T12:00:00`)} ·{" "}
-                {pluralize(query.passengers, "adult")}
-              </p>
+        <>
+          <section className={`search-head${editing ? " editing" : ""}`}>
+            <div className="container">
+              <button
+                type="button"
+                className="search-summary"
+                aria-expanded={editing}
+                onClick={() => setEditing(!editing)}
+              >
+                <span>
+                  <strong>
+                    {query.from} to {query.to}
+                  </strong>
+                  {formatDay(`${query.date}T12:00:00`)},{" "}
+                  {pluralize(query.passengers, "adult")}
+                </span>
+                <span className="search-change">
+                  {editing ? "Close" : "Change"}
+                </span>
+              </button>
+              {searchBar}
             </div>
-          </header>
+          </section>
 
-          <div className="date-strip" role="tablist" aria-label="Travel date">
-            <button
-              type="button"
-              className="date-nav"
-              onClick={() => changeDate(addDays(query.date, -1))}
-              disabled={query.date <= today}
-              aria-label="Previous day"
-            >
-              <ChevronLeftIcon size={18} />
-            </button>
+          <div className="date-strip" role="group" aria-label="Travel date">
             <div className="date-days">
               {days.map((d) => {
                 const [weekday, ...rest] = formatDay(`${d}T12:00:00`).split(
@@ -203,149 +222,223 @@ const HomePage = () => {
                   <button
                     key={d}
                     type="button"
-                    role="tab"
-                    aria-selected={d === query.date}
-                    className={`date-day${d === query.date ? " active" : ""}`}
+                    aria-pressed={d === query.date}
+                    className="date-day"
                     onClick={() => changeDate(d)}
                   >
                     <span className="date-weekday">
                       {d === today ? "Today" : weekday.replace(",", "")}
                     </span>
-                    <span className="date-num">{rest.join(" ")}</span>
+                    {rest.join(" ")}
                   </button>
                 );
               })}
             </div>
-            <button
-              type="button"
-              className="date-nav"
-              onClick={() => changeDate(addDays(query.date, 1))}
-              aria-label="Next day"
-            >
-              <ChevronRightIcon size={18} />
-            </button>
           </div>
 
-          {!loading && trips.length > 0 && (
-            <div className="results-toolbar">
-              <span className="results-count">
-                {pluralize(trips.length, "trip")} found
-              </span>
-              <div className="segmented" role="group" aria-label="Sort trips">
-                {SORTS.map((s) => (
-                  <button
-                    key={s.id}
-                    type="button"
-                    className={sort === s.id ? "active" : ""}
-                    aria-pressed={sort === s.id}
-                    onClick={() => setSort(s.id)}
-                  >
-                    {s.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
+          <div className="results container">
+            <header className="results-head">
+              <h1>
+                {query.from} to {query.to}
+              </h1>
+              <p>
+                {formatLongDay(`${query.date}T12:00:00`)},{" "}
+                {pluralize(query.passengers, "adult")}
+              </p>
+            </header>
 
-          <div className="trip-list">
-            {loading &&
-              Array.from({ length: 3 }, (_, i) => <TripCardSkeleton key={i} />)}
-
-            {!loading &&
-              trips.map((trip) => (
-                <div key={trip.id} className="trip-item">
-                  {sort === "time" &&
-                    showCheapest &&
-                    trip.price === cheapest && (
-                      <span className="trip-badge">Cheapest</span>
-                    )}
-                  <TripCard
-                    trip={trip}
-                    passengers={query.passengers}
-                    onSelect={selectTrip}
-                  />
-                </div>
-              ))}
-
-            {!loading && trips.length === 0 && (
-              <div className="empty-state">
-                <span className="empty-icon">
-                  <BusIcon size={28} />
-                </span>
-                <h3>
-                  {results.error
-                    ? "Something went wrong"
-                    : "No buses on this day"}
-                </h3>
-                <p>
-                  {results.error ||
-                    (isSunday(query.date)
-                      ? "Buses don't run on Sundays. Try another day."
-                      : `We couldn't find any buses from ${query.from} to ${query.to} on this date.`)}
-                </p>
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  onClick={() => changeDate(addDays(query.date, 1))}
+            <div className="results-layout">
+              {hasResults && (
+                <aside
+                  className={`filters${showFilters ? " open" : ""}`}
+                  aria-label="Filters"
                 >
-                  Try the next day
-                  <ArrowRightIcon size={18} />
-                </button>
-              </div>
-            )}
+                  <button
+                    type="button"
+                    className="btn btn-secondary filters-toggle"
+                    aria-expanded={showFilters}
+                    onClick={() => setShowFilters(!showFilters)}
+                  >
+                    {showFilters ? "Hide filters" : "Filter by time and seats"}
+                  </button>
+                  <div className="filters-body">
+                    <fieldset>
+                      <legend>Departure time</legend>
+                      {TIMES.map((t) => (
+                        <label key={t.id} className="check">
+                          <input
+                            type="checkbox"
+                            checked={times.includes(t.id)}
+                            onChange={() => toggleTime(t.id)}
+                          />
+                          <span>{t.label}</span>
+                          <span className="check-count">
+                            {results.trips.filter((x) => inTime(x, t)).length}
+                          </span>
+                        </label>
+                      ))}
+                    </fieldset>
+                    <label className="check">
+                      <input
+                        type="checkbox"
+                        checked={hideFull}
+                        onChange={(e) => setHideFull(e.target.checked)}
+                      />
+                      <span>Hide full buses</span>
+                    </label>
+                  </div>
+                </aside>
+              )}
+
+              <section
+                className="results-main"
+                aria-label="Trips"
+                aria-live="polite"
+              >
+                {hasResults && sorts.length > 0 && (
+                  <div className="sorts" role="group" aria-label="Sort trips">
+                    {sorts.map((s) => (
+                      <button
+                        key={s.id}
+                        type="button"
+                        aria-pressed={sort === s.id}
+                        onClick={() => setSort(s.id)}
+                      >
+                        {s.label}
+                        <span>{s.value}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {loading && [0, 1, 2].map((i) => <TripCardSkeleton key={i} />)}
+
+                {!loading &&
+                  trips.map((trip) => (
+                    <TripCard
+                      key={trip.id}
+                      trip={trip}
+                      passengers={query.passengers}
+                      onSelect={selectTrip}
+                    />
+                  ))}
+
+                {hasResults && trips.length === 0 && (
+                  <div className="empty-state">
+                    <h3>No buses match your filters</h3>
+                    <p>Clear them to see every bus on this day.</p>
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      onClick={clearFilters}
+                    >
+                      Clear filters
+                    </button>
+                  </div>
+                )}
+
+                {!loading && results.trips.length === 0 && (
+                  <div className="empty-state">
+                    <span className="empty-icon">
+                      <BusIcon size={28} />
+                    </span>
+                    <h3>
+                      {results.error
+                        ? "Something went wrong"
+                        : "No buses on this day"}
+                    </h3>
+                    <p>
+                      {results.error ||
+                        (isSunday(query.date)
+                          ? "Buses don't run on Sundays. Try another day."
+                          : `We couldn't find any buses from ${query.from} to ${query.to} on this date.`)}
+                    </p>
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      onClick={() => changeDate(addDays(query.date, 1))}
+                    >
+                      Try the next day
+                    </button>
+                  </div>
+                )}
+              </section>
+            </div>
           </div>
-        </section>
+        </>
       ) : (
         <>
+          <section className="hero">
+            <Landscape />
+            <div className="container hero-inner">
+              <div className="hero-text">
+                <h1>Bus tickets across Kosovo</h1>
+                <p>Compare departures and pick your own seat.</p>
+              </div>
+              <BusDrawing />
+            </div>
+          </section>
+          <div className="container hero-search">{searchBar}</div>
+
           <section className="container section">
-            <h2 className="section-title">Popular routes</h2>
-            <div className="route-grid">
+            <h2>Popular routes</h2>
+            <div className="route-list">
               {POPULAR_ROUTES.map(([from, to]) => (
                 <button
                   key={`${from}-${to}`}
                   type="button"
-                  className="route-card"
                   onClick={() =>
                     search({ from, to, date: today, passengers: 1 })
                   }
                 >
-                  <span className="route-icon">
-                    <BusIcon size={20} />
-                  </span>
-                  <span className="route-names">
-                    <span>{from}</span>
-                    <ArrowRightIcon size={16} />
-                    <span>{to}</span>
-                  </span>
-                  <span className="route-cta" aria-hidden="true">
-                    <ChevronRightIcon size={18} />
-                  </span>
+                  {from} to {to}
+                  <ArrowRightIcon size={22} />
                 </button>
               ))}
             </div>
           </section>
 
           <section className="container section">
-            <h2 className="section-title">Why book with us</h2>
-            <div className="feature-grid">
-              {FEATURES.map(({ icon, title, text }) => {
-                const Icon = icon;
-                return (
-                  <div key={title} className="feature">
-                    <span className="feature-icon">
-                      <Icon size={22} />
-                    </span>
-                    <h3>{title}</h3>
-                    <p>{text}</p>
-                  </div>
-                );
-              })}
+            <div className="ask">
+              <div>
+                <h2>Rather just ask?</h2>
+                <p>
+                  The booking assistant finds buses, compares prices and books
+                  your seat. It speaks English and Albanian.
+                </p>
+                <button
+                  type="button"
+                  className="btn btn-dark"
+                  onClick={() => setChatOpen(true)}
+                >
+                  Open the assistant
+                </button>
+              </div>
+              <div className="ask-chat" lang="sq" aria-hidden="true">
+                <p>A ka autobus për Prizren nesër?</p>
+                <p>
+                  Po, nesër ka autobusë nga Prishtina në Prizren. Sa vende
+                  dëshironi?
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <section className="container section faq">
+            <h2>Good to know before you book</h2>
+            <div>
+              {FAQS.map(({ q, a }, i) => (
+                <details key={q} open={i === 0}>
+                  <summary>{q}</summary>
+                  <p>{a}</p>
+                </details>
+              ))}
             </div>
           </section>
         </>
       )}
 
-      <ChatbotWidget />
+      <ChatbotWidget open={chatOpen} setOpen={setChatOpen} />
     </div>
   );
 };

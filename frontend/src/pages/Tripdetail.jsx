@@ -9,15 +9,7 @@ import {
 import { socket, reconnectSocket } from "../socket";
 import api, { refreshAccessToken } from "../Api";
 import Ticket from "../components/Ticket.jsx";
-import {
-  AlertIcon,
-  ArrowLeftIcon,
-  BusIcon,
-  CheckIcon,
-  ClockIcon,
-  CloseIcon,
-  SteeringIcon,
-} from "../components/Icons.jsx";
+import { AlertIcon, ArrowLeftIcon, BusIcon } from "../components/Icons.jsx";
 import {
   formatLongDay,
   formatPrice,
@@ -30,6 +22,13 @@ import "../styles/ticket.css";
 
 // How long the server holds a seat while the user books (seatLockService).
 const HOLD_MINUTES = 5;
+
+const LEGEND = [
+  ["available", "Free"],
+  ["selected", "Your seats"],
+  ["held", "Being booked"],
+  ["booked", "Taken"],
+];
 
 // Lay seats out like a coach: two seats, the aisle, two seats. When the
 // count allows, the back row is a 5-seat bench across the aisle.
@@ -196,7 +195,7 @@ const TripDetails = () => {
   if (loadError) {
     return (
       <div className="trip-page">
-        <div className="container trip-narrow">
+        <div className="container page-body">
           <div className="empty-state">
             <span className="empty-icon">
               <BusIcon size={28} />
@@ -216,7 +215,7 @@ const TripDetails = () => {
     return (
       <div className="trip-page">
         <div className="container">
-          <div className="trip-loading" aria-label="Loading trip">
+          <div className="trip-loading" role="status" aria-label="Loading trip">
             <span className="sk sk-lg" />
             <span className="sk sk-md" />
           </div>
@@ -305,14 +304,16 @@ const TripDetails = () => {
   if (confirmed) {
     return (
       <div className="trip-page">
-        <div className="container trip-narrow confirm">
-          <span className="confirm-icon" aria-hidden="true">
-            <CheckIcon size={32} />
-          </span>
-          <h1>You're booked!</h1>
-          <p className="confirm-sub">
-            Booking #{confirmed.id} is confirmed. Have a nice trip.
-          </p>
+        <header className="page-band">
+          <div className="container">
+            <h1>You&apos;re booked</h1>
+            <p>
+              Booking {confirmed.id} is saved under My bookings. Have a nice
+              trip.
+            </p>
+          </div>
+        </header>
+        <div className="container page-body">
           <Ticket
             trip={trip}
             seats={confirmed.seats}
@@ -333,7 +334,7 @@ const TripDetails = () => {
   }
 
   const progress = passengers
-    ? `${selected.length} of ${pluralize(passengers, "seat")} selected`
+    ? `${selected.length} of ${passengers} chosen`
     : `Choose up to ${MAX_PASSENGERS} seats`;
 
   const ctaLabel = departed
@@ -341,60 +342,41 @@ const TripDetails = () => {
     : booking
       ? "Booking…"
       : selected.length === 0
-        ? "Select your seats"
-        : `Book ${pluralize(selected.length, "seat")} · ${formatPrice(total)}`;
+        ? "Choose your seats"
+        : `Book ${pluralize(selected.length, "seat")}`;
 
   return (
     <div className="trip-page">
-      <div className="container">
-        <button type="button" className="back-link" onClick={goBack}>
-          <ArrowLeftIcon size={18} />
-          Back to results
-        </button>
+      <header className="page-band">
+        <div className="container">
+          <button type="button" className="back-link" onClick={goBack}>
+            <ArrowLeftIcon size={18} />
+            Back to results
+          </button>
+          <h1>
+            {trip.from} to {trip.to}
+          </h1>
+          <p>
+            {formatLongDay(trip.date)}, leaves {formatTime(trip.date)}
+            {trip.bus?.busNumber && `, bus ${trip.bus.busNumber}`}
+          </p>
+        </div>
+      </header>
 
-        <header className="trip-header">
-          <div>
-            <h1 className="trip-title">
-              {trip.from}
-              <span className="trip-title-arrow" aria-hidden="true">
-                →
-              </span>
-              {trip.to}
-            </h1>
-            <p className="trip-subtitle">
-              {formatLongDay(trip.date)} · Departs {formatTime(trip.date)}
-              {trip.bus?.busNumber && ` · Bus ${trip.bus.busNumber}`}
-            </p>
-          </div>
-          <span
-            className={`tag ${seatsLeft <= 5 ? "tag-warning" : "tag-success"}`}
-          >
-            {seatsLeft === 0 ? "Sold out" : `${seatsLeft} seats left`}
-          </span>
-        </header>
-
+      <div className="container page-body">
         <div className="trip-layout">
           <section className="seatmap-card" aria-labelledby="seatmap-title">
             <div className="seatmap-head">
-              <div>
-                <h2 id="seatmap-title">Choose your seats</h2>
-                <p className="seatmap-progress">{progress}</p>
-              </div>
-              <ul className="seat-legend">
-                <li>
-                  <span className="seat-swatch available" /> Available
-                </li>
-                <li>
-                  <span className="seat-swatch selected" /> Your seats
-                </li>
-                <li>
-                  <span className="seat-swatch held" /> Being booked
-                </li>
-                <li>
-                  <span className="seat-swatch booked" /> Taken
-                </li>
-              </ul>
+              <h2 id="seatmap-title">Choose your seats</h2>
+              <p className="seatmap-progress">{progress}</p>
             </div>
+            <ul className="seat-legend">
+              {LEGEND.map(([state, label]) => (
+                <li key={state}>
+                  <span className={`seat-swatch ${state}`} /> {label}
+                </li>
+              ))}
+            </ul>
 
             {hint && (
               <p className="seat-hint" role="status">
@@ -404,11 +386,8 @@ const TripDetails = () => {
 
             <div className="bus">
               <div className="bus-front">
-                <span className="bus-driver" title="Driver">
-                  <SteeringIcon size={22} />
-                </span>
-                <span className="bus-front-label">Front</span>
-                <span className="bus-door">Door</span>
+                <span>Driver</span>
+                <span>Door</span>
               </div>
 
               <div className="bus-rows" role="group" aria-label="Seat map">
@@ -450,7 +429,7 @@ const TripDetails = () => {
                           title={`Seat ${seat}`}
                           onClick={() => toggleSeat(seat)}
                         >
-                          {isSelected ? <CheckIcon size={16} /> : seat}
+                          {seat}
                         </button>
                       );
                     })}
@@ -461,56 +440,26 @@ const TripDetails = () => {
           </section>
 
           <aside className="summary-card" aria-label="Booking summary">
-            <h2>Your trip</h2>
+            <h2>Your booking</h2>
 
-            <div className="summary-route">
-              <span className="summary-time">{formatTime(trip.date)}</span>
-              <div className="summary-stops">
-                <span>{trip.from}</span>
-                <span>{trip.to}</span>
-              </div>
-            </div>
-
-            <div className="summary-block">
-              <span className="summary-label">
-                {passengers
-                  ? `Seats (${selected.length}/${passengers})`
-                  : "Seats"}
-              </span>
-              {sortedSeats.length ? (
-                <div className="seat-chips">
-                  {sortedSeats.map((seat) => (
-                    <button
-                      key={seat}
-                      type="button"
-                      className="seat-chip"
-                      onClick={() => toggleSeat(seat)}
-                      aria-label={`Remove seat ${seat}`}
-                    >
-                      Seat {seat}
-                      <CloseIcon size={14} />
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                <p className="summary-empty">
-                  Pick seats on the map to continue.
-                </p>
-              )}
-            </div>
-
-            <div className="summary-lines">
+            <dl className="summary-lines">
               <div>
-                <span>
-                  {selected.length || 0} × {formatPrice(trip.price)}
-                </span>
-                <span>{formatPrice(total)}</span>
+                <dt>Seats</dt>
+                <dd>{sortedSeats.join(", ") || "None yet"}</dd>
+              </div>
+              <div>
+                <dt>Price per seat</dt>
+                <dd>{formatPrice(trip.price)}</dd>
+              </div>
+              <div>
+                <dt>Left on this bus</dt>
+                <dd>{seatsLeft === 0 ? "Sold out" : seatsLeft}</dd>
               </div>
               <div className="summary-total">
-                <span>Total</span>
-                <span>{formatPrice(total)}</span>
+                <dt>Total</dt>
+                <dd>{formatPrice(total)}</dd>
               </div>
-            </div>
+            </dl>
 
             {error && (
               <div className="alert alert-error" role="alert" ref={alertRef}>
@@ -529,8 +478,7 @@ const TripDetails = () => {
             </button>
 
             <p className="summary-note">
-              <ClockIcon size={16} />
-              Seats you pick are held for you for {HOLD_MINUTES} minutes.
+              We hold your seats for {HOLD_MINUTES} minutes while you book.
             </p>
           </aside>
         </div>

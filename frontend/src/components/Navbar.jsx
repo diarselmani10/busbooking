@@ -8,6 +8,7 @@ import {
   SeatIcon,
   CalendarIcon,
 } from "./Icons.jsx";
+import { BusLogo } from "./BusArt.jsx";
 import "../styles/navbar.css";
 
 const navClass = ({ isActive }) => `nav-link${isActive ? " active" : ""}`;
@@ -25,9 +26,7 @@ const Navbar = () => {
   return (
     <nav className="navbar" aria-label="Main">
       <Link to="/" className="navbar-brand">
-        <span className="navbar-logo">
-          <BusIcon size={20} />
-        </span>
+        <BusLogo />
         Travel App
       </Link>
 

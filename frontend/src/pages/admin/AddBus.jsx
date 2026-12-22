@@ -19,45 +19,61 @@ const AddBusPage = () => {
       });
 
       setSuccess(true);
-      setMessage("Bus added successfully ✅");
+      setMessage("Bus added.");
       setBusNumber("");
       setCapacity("");
     } catch (err) {
       setSuccess(false);
-      setMessage("Failed to add bus ❌");
+      setMessage("We couldn't add this bus. Check the details and try again.");
       console.error(err);
     }
   };
 
   return (
-    <div className="admin-container">
-      <h2>Add New Bus</h2>
+    <>
+      <header className="page-band">
+        <div className="container">
+          <h1>Add a bus</h1>
+        </div>
+      </header>
+      <div className="container page-body">
+        <form onSubmit={handleSubmit} className="admin-form">
+          {message && (
+            <p
+              className={`alert ${success ? "alert-success" : "alert-error"}`}
+              role="status"
+            >
+              {message}
+            </p>
+          )}
 
-      {message && (
-        <p className={`admin-message ${success ? "success" : "error"}`}>
-          {message}
-        </p>
-      )}
+          <label className="field">
+            Bus number
+            <input
+              placeholder="KOS-01-123"
+              value={busNumber}
+              onChange={(e) => setBusNumber(e.target.value)}
+              required
+            />
+          </label>
 
-      <form onSubmit={handleSubmit} className="admin-form">
-        <input
-          placeholder="Bus Number (e.g. BUS-101)"
-          value={busNumber}
-          onChange={(e) => setBusNumber(e.target.value)}
-          required
-        />
+          <label className="field">
+            Total seats
+            <input
+              type="number"
+              min="1"
+              value={capacity}
+              onChange={(e) => setCapacity(e.target.value)}
+              required
+            />
+          </label>
 
-        <input
-          type="number"
-          placeholder="Total Seats"
-          value={capacity}
-          onChange={(e) => setCapacity(e.target.value)}
-          required
-        />
-
-        <button type="submit">Add Bus</button>
-      </form>
-    </div>
+          <button type="submit" className="btn btn-primary btn-block">
+            Add bus
+          </button>
+        </form>
+      </div>
+    </>
   );
 };
 

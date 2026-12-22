@@ -1,21 +1,30 @@
 import { Link } from "react-router-dom";
+import { ArrowRightIcon } from "../../components/Icons.jsx";
 import "../../styles/admin.css";
+
+const LINKS = [
+  ["/admin/buses", "Add a bus"],
+  ["/admin/trips", "Add a trip"],
+  ["/trips", "See all trips"],
+];
 
 const AdminDashboard = () => {
   return (
-    <div className="admin-dashboard">
-      <h1>Admin Dashboard</h1>
-
-      <div className="admin-actions">
-        <Link to="/admin/buses">
-          <button className="admin-action-btn">Add / Manage Buses</button>
-        </Link>
-
-        <Link to="/admin/trips">
-          <button className="admin-action-btn">Add / Manage Trips</button>
-        </Link>
-      </div>
-    </div>
+    <>
+      <header className="page-band">
+        <div className="container">
+          <h1>Admin</h1>
+        </div>
+      </header>
+      <nav className="container page-body route-list" aria-label="Admin">
+        {LINKS.map(([to, label]) => (
+          <Link key={to} to={to}>
+            {label}
+            <ArrowRightIcon size={22} />
+          </Link>
+        ))}
+      </nav>
+    </>
   );
 };
 

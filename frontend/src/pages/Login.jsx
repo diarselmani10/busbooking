@@ -8,8 +8,8 @@ import {
 import { AuthContext } from "../context/AuthContext";
 import api from "../Api";
 import { startGoogleLogin } from "../utils/googleLogin";
-import "../styles/auth.css";
-import "../styles/navbar.css";
+import AuthLayout from "../components/AuthLayout.jsx";
+
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -44,44 +44,49 @@ export default function Login() {
   };
 
   return (
-    <div className="auth-container">
-      <div className="auth-card">
-        <h1>Login</h1>
-
-        <form onSubmit={handleLogin}>
+    <AuthLayout title="Log in" error={error}>
+      <form onSubmit={handleLogin}>
+        <label className="field">
+          Email
           <input
             type="email"
-            placeholder="Email"
+            autoComplete="email"
+            required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
+        </label>
+        <label className="field">
+          Password
           <input
             type="password"
-            placeholder="Password"
+            autoComplete="current-password"
+            required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
-          <button type="submit" disabled={loading}>
-            {loading ? "Logging in..." : "Login"}
-          </button>
-          <div className="auth-divider"></div>
-          <button
-            type="button"
-            onClick={startGoogleLogin}
-            className="google-login-btn"
-          >
-            Continue with Google
-          </button>
-
-          <div className="auth-link">
-            <Link to="/signup">
-              <button type="button">Go to Signup</button>
-            </Link>
-          </div>
-        </form>
-
-        {error && <p className="auth-error">{error}</p>}
-      </div>
-    </div>
+        </label>
+        <button
+          type="submit"
+          className="btn btn-primary btn-block"
+          disabled={loading}
+        >
+          {loading ? "Logging in…" : "Log in"}
+        </button>
+        <button
+          type="button"
+          onClick={startGoogleLogin}
+          className="btn btn-secondary btn-block"
+        >
+          Continue with Google
+        </button>
+      </form>
+      <p>
+        New here?{" "}
+        <Link to="/signup" state={location.state}>
+          Create an account
+        </Link>
+      </p>
+    </AuthLayout>
   );
 }

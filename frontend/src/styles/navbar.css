@@ -1,91 +1,104 @@
 /* ==========================================================
-   Global design tokens + navbar + footer
+   Design tokens, page basics, navbar and footer.
    Every other stylesheet uses the variables defined here.
    ========================================================== */
 
 :root {
-  --primary: #0064e0;
-  --primary-deep: #0457cb;
-  --primary-soft: #e8f1fd;
-  --fb-blue: #1876f2;
+  --primary: #1e42b8;
+  --primary-deep: #16328f;
+  --primary-dark: #17369c;
+  --primary-soft: #e9eefc;
+  --hill: #2b52cf;
   --on-primary: #ffffff;
 
-  /* Hero band behind the search bar */
-  --hero-from: #062a63;
-  --hero-to: #0457cb;
+  /* The yellow of the bus: only for the main action and the ticket */
+  --accent: #ffc832;
+  --accent-deep: #f5b800;
 
   --canvas: #ffffff;
-  --surface-soft: #f1f4f7;
-  --page: #f6f8fa;
+  --page: #f1f4fc;
+  --surface-soft: #f1f4fc;
 
-  --ink-deep: #0a1317;
-  --ink: #1c1e21;
-  --charcoal: #444950;
-  --steel: #5d6c7b;
-  --stone: #8595a4;
-  --disabled: #bcc0c4;
+  --ink-deep: #10193a;
+  --ink: #10193a;
+  --charcoal: #323c63;
+  --steel: #47517a;
+  --stone: #646d90;
+  --disabled: #a3abc5;
 
-  --hairline: #ced0d4;
-  --hairline-soft: #dee3e9;
+  --hairline: #c5cde3;
+  --hairline-soft: #dde3f2;
 
-  --success: #31a24c;
-  --success-soft: #e6f4ea;
-  --success-ink: #1e6b31;
-  --warning: #f7b928;
-  --warning-soft: #fff5db;
-  --warning-ink: #7a5600;
-  --critical: #e41e3f;
-  --critical-soft: #fdecee;
-  --critical-ink: #a3132b;
+  --success: #1f8a4c;
+  --success-soft: #e2f3e8;
+  --success-ink: #17693a;
+  --warning-soft: #ffe9ae;
+  --warning-line: #a87900;
+  --warning-ink: #5e4400;
+  --critical-soft: #fdeae3;
+  --critical-ink: #a6320b;
 
-  --r-sm: 6px;
-  --r-lg: 8px;
-  --r-md: 12px;
-  --r-xl: 16px;
-  --r-xxl: 24px;
-  --r-xxxl: 32px;
-  --r-full: 100px;
+  --r-md: 8px;
+  --r-lg: 12px;
 
-  --shadow-sm:
-    0 1px 2px rgba(20, 22, 26, 0.06), 0 1px 3px rgba(20, 22, 26, 0.08);
-  --shadow-md:
-    0 4px 12px rgba(20, 22, 26, 0.08), 0 1px 3px rgba(20, 22, 26, 0.06);
-  --shadow-lg:
-    0 16px 40px rgba(6, 42, 99, 0.18), 0 2px 6px rgba(20, 22, 26, 0.08);
+  --shadow-sm: 0 1px 3px rgba(16, 25, 58, 0.16);
+  --shadow-lg: 0 10px 30px rgba(16, 25, 58, 0.22);
 
-  --font:
-    "Optimistic VF", "Montserrat", Helvetica, Arial, "Noto Sans", sans-serif;
+  --font: Barlow, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Barlow Condensed", "Arial Narrow", Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
 body {
-  margin: 0;
   background: var(--canvas);
-  color: var(--ink-deep);
+  color: var(--ink);
   font-family: var(--font);
-  font-size: 16px;
+  font-size: 17px;
   line-height: 1.5;
-  letter-spacing: -0.16px;
   -webkit-font-smoothing: antialiased;
 }
 
 h1,
 h2,
 h3 {
-  font-family: var(--font);
-  font-weight: 500;
-  font-feature-settings: "ss01", "ss02";
-  color: var(--ink-deep);
+  color: inherit;
+  line-height: 1.1;
+}
+
+h1,
+.section h2 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-wrap: balance;
 }
 
 button,
 input,
 select {
   font-family: var(--font);
+  color: inherit;
+}
+
+a {
+  color: var(--primary);
 }
 
 :focus-visible {
-  outline: 2px solid var(--fb-blue);
+  outline: 3px solid var(--primary);
   outline-offset: 2px;
+}
+
+/* On blue the focus ring has to be light */
+.navbar :focus-visible,
+.page-band :focus-visible,
+.auth-art :focus-visible,
+.search-summary:focus-visible {
+  outline-color: var(--accent);
 }
 
 .app-shell {
@@ -96,46 +109,37 @@ select {
 
 .app-content {
   flex: 1;
+  background: var(--page);
 }
 
 /* ---------- Navbar ---------- */
 .navbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  height: 64px;
-  box-sizing: border-box;
-  padding: 0 32px;
-  background: var(--canvas);
-  color: var(--ink-deep);
-  border-bottom: 1px solid var(--hairline-soft);
   position: sticky;
   top: 0;
   z-index: 20;
+  height: 72px;
+  padding: 0 max(24px, calc((100% - 1072px) / 2));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: var(--primary);
+  color: var(--on-primary);
 }
 
 .navbar-brand {
   display: flex;
   align-items: center;
   gap: 10px;
-  color: var(--ink-deep);
-  text-decoration: none;
-  font-size: 20px;
+  color: var(--on-primary);
+  font-family: var(--font-display);
+  font-size: 28px;
   font-weight: 700;
-  letter-spacing: -0.4px;
+  text-decoration: none;
   white-space: nowrap;
 }
 
-.navbar-logo {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: var(--primary);
-  color: var(--on-primary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.bus-logo {
   flex: none;
 }
 
@@ -146,127 +150,147 @@ select {
 }
 
 .nav-link {
+  min-height: 44px;
+  padding: 0 12px;
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 14px;
   border: none;
-  border-radius: var(--r-full);
+  border-radius: var(--r-md);
   background: none;
-  color: var(--charcoal);
-  font-size: 14px;
+  color: var(--on-primary);
+  font-size: 17px;
   font-weight: 600;
-  letter-spacing: -0.14px;
+  line-height: 1.5;
   text-decoration: none;
-  cursor: pointer;
   white-space: nowrap;
+  cursor: pointer;
 }
 
 .nav-link:hover {
-  background: var(--surface-soft);
-  color: var(--ink-deep);
+  background: var(--primary-dark);
 }
 
 .nav-link.active {
-  color: var(--primary);
-  background: var(--primary-soft);
+  color: var(--accent);
 }
 
+/* Icons stand in for the words on small screens */
 .nav-link svg {
-  width: 18px;
-  height: 18px;
-  flex: none;
+  display: none;
+  width: 24px;
+  height: 24px;
 }
 
 .nav-divider {
-  width: 1px;
-  height: 24px;
-  background: var(--hairline-soft);
-  margin: 0 8px;
+  display: none;
 }
 
 .nav-user {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 14px;
+  padding: 0 12px;
   font-weight: 600;
-  color: var(--ink);
-  padding-right: 4px;
 }
 
 .nav-avatar {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: var(--primary-soft);
-  color: var(--primary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 14px;
-  font-weight: 700;
-  flex: none;
+  display: none;
+}
+
+.nav-user-name {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .nav-cta {
-  padding: 9px 20px;
-  border-radius: var(--r-full);
-  background: var(--primary);
-  color: var(--on-primary);
-  font-size: 14px;
-  font-weight: 700;
+  min-height: 44px;
+  margin-left: 12px;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  border-radius: var(--r-md);
+  background: var(--canvas);
+  color: var(--primary);
+  font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
 }
 
 .nav-cta:hover {
-  background: var(--primary-deep);
+  background: var(--primary-soft);
 }
 
 /* ---------- Footer ---------- */
 .site-footer {
-  border-top: 1px solid var(--hairline-soft);
-  background: var(--canvas);
-  color: var(--steel);
-  font-size: 13px;
+  background: var(--ink-deep);
+  color: #fff;
+  font-size: 16px;
 }
 
 .site-footer-inner {
-  max-width: 1100px;
+  max-width: 1120px;
   margin: 0 auto;
-  padding: 24px 32px;
+  padding: 32px 24px;
   display: flex;
-  justify-content: space-between;
-  gap: 16px;
   flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
 }
 
 /* ---------- Responsive ---------- */
-@media (max-width: 800px) {
-  .navbar {
-    padding: 0 16px;
-  }
+@media (max-width: 1000px) {
   .nav-user-name {
     display: none;
   }
+  .nav-user {
+    padding: 0;
+  }
 }
 
-/* Phones: links collapse to icons so nothing gets cut off */
-@media (max-width: 640px) {
-  .navbar-brand {
-    font-size: 17px;
-  }
+@media (max-width: 900px) {
   .nav-link {
-    padding: 8px;
+    min-width: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  .nav-link svg {
+    display: block;
   }
   .nav-link .nav-label {
     display: none;
   }
-  .nav-divider {
-    margin: 0 4px;
-  }
+}
+
+@media (max-width: 760px) {
   .site-footer-inner {
-    padding: 20px 16px;
+    padding: 28px 16px;
+  }
+  .navbar {
+    height: 64px;
+    padding: 0 16px;
+    gap: 8px;
+  }
+  .navbar-brand {
+    font-size: 25px;
+  }
+  .nav-cta {
+    margin-left: 4px;
+    padding: 0 16px;
+  }
+}
+
+/* Admins have three more links: give them the room of the brand name */
+@media (max-width: 420px) {
+  .navbar-links {
+    gap: 0;
+  }
+  .navbar:has(.navbar-links > :nth-child(7)) .nav-link {
+    min-width: 40px;
+  }
+  .navbar:has(.navbar-links > :nth-child(7)) .navbar-brand {
+    font-size: 0;
+    gap: 0;
   }
 }

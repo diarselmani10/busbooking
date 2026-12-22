@@ -1,69 +1,52 @@
-import { BusIcon } from "./Icons.jsx";
-import {
-  formatDay,
-  formatPrice,
-  formatTime,
-  pluralize,
-} from "../utils/format.js";
+import { formatDay, formatPrice, formatTime } from "../utils/format.js";
 
 const STATUS = {
   CONFIRMED: { cls: "success", label: "Confirmed" },
-  PENDING: { cls: "warning", label: "Pending" },
+  PENDING: { cls: "warning", label: "Waiting for confirmation" },
   CANCELLED: { cls: "critical", label: "Cancelled" },
 };
 
-// A booking shown as a paper-style ticket: trip on the left, a perforated
-// stub with seats, total and booking number on the right.
+// A booking shown as a ticket: departure on the left, the trip in the middle
+// and a tear-off stub with seats and total on the right.
 export default function Ticket({ trip, seats, status, bookingId, past }) {
   const sorted = [...seats].sort((a, b) => a - b);
-  const total = trip.price * sorted.length;
   const state = STATUS[status] ?? { cls: "neutral", label: status };
+  const details = [
+    trip.bus?.busNumber && `Bus ${trip.bus.busNumber}`,
+    bookingId != null && `booking ${bookingId}`,
+  ].filter(Boolean);
 
   return (
     <article className={`ticket${past ? " ticket-past" : ""}`}>
-      <div className="ticket-main">
-        <div className="ticket-top">
-          <span className="ticket-date">{formatDay(trip.date)}</span>
-          {status && (
-            <span className={`tag tag-${state.cls}`}>
-              {past && status === "CONFIRMED" ? "Completed" : state.label}
-            </span>
-          )}
-        </div>
-
-        <div className="ticket-time">{formatTime(trip.date)}</div>
-
-        <div className="ticket-route" aria-label={`${trip.from} to ${trip.to}`}>
-          <span className="ticket-city">{trip.from}</span>
-          <span className="trip-line" aria-hidden="true">
-            <span className="trip-line-icon">
-              <BusIcon size={16} />
-            </span>
-          </span>
-          <span className="ticket-city">{trip.to}</span>
-        </div>
-
-        <div className="ticket-meta">
-          {trip.bus?.busNumber && <span>Bus {trip.bus.busNumber}</span>}
-          <span>{pluralize(sorted.length, "passenger")}</span>
-        </div>
+      <div className="ticket-when">
+        <span className="ticket-date">{formatDay(trip.date)}</span>
+        <span className="ticket-time">{formatTime(trip.date)}</span>
       </div>
 
-      <div className="ticket-stub">
-        <div>
-          <span className="ticket-label">
-            {sorted.length === 1 ? "Seat" : "Seats"}
-          </span>
-          <span className="ticket-seats">{sorted.join(", ")}</span>
-        </div>
-        <div>
-          <span className="ticket-label">Total</span>
-          <span className="ticket-total">{formatPrice(total)}</span>
-        </div>
-        {bookingId != null && (
-          <span className="ticket-ref">Booking #{bookingId}</span>
+      <div className="ticket-main">
+        <h2 className="ticket-route">
+          {trip.from} to {trip.to}
+        </h2>
+        {details.length > 0 && (
+          <p className="ticket-meta">{details.join(", ")}</p>
+        )}
+        {status && (
+          <p className={`status status-${state.cls}`}>
+            {past && status === "CONFIRMED" ? "Completed" : state.label}
+          </p>
         )}
       </div>
+
+      <dl className="ticket-stub">
+        <div>
+          <dt>{sorted.length === 1 ? "Seat" : "Seats"}</dt>
+          <dd>{sorted.join(", ")}</dd>
+        </div>
+        <div>
+          <dt>Total</dt>
+          <dd>{formatPrice(trip.price * sorted.length)}</dd>
+        </div>
+      </dl>
     </article>
   );
 }

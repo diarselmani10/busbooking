@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import api from "../Api";
-import "../styles/pages.css";
-import "../styles/navbar.css";
+import { formatDay, formatPrice, formatTime } from "../utils/format.js";
+import "../styles/admin.css";
 
 const TripsPage = () => {
   const [trips, setTrips] = useState([]);
@@ -13,19 +13,37 @@ const TripsPage = () => {
   }, []);
 
   return (
-    <div className="page-container">
-      <h1>Available Trips</h1>
-
-      {trips.map((trip) => (
-        <div key={trip.id} className="card">
-          <h3>
-            {trip.from} → {trip.to}
-          </h3>
-          <p>Price: €{trip.price}</p>
-          <p>Date: {new Date(trip.date).toLocaleString()}</p>
+    <>
+      <header className="page-band">
+        <div className="container">
+          <h1>All trips</h1>
         </div>
-      ))}
-    </div>
+      </header>
+      <div className="container page-body table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Route</th>
+              <th>Date</th>
+              <th>Leaves</th>
+              <th>Price</th>
+            </tr>
+          </thead>
+          <tbody>
+            {trips.map((trip) => (
+              <tr key={trip.id}>
+                <td>
+                  {trip.from} to {trip.to}
+                </td>
+                <td>{formatDay(trip.date)}</td>
+                <td>{formatTime(trip.date)}</td>
+                <td>{formatPrice(trip.price)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
   );
 };
 
